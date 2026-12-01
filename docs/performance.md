@@ -55,6 +55,8 @@ I `lighthouserc.json` har vi satt gränserna strax över våra uppmätta efter-v
 
 ## Det vi lät vara
 
-*En eller två saker ni såg men inte lagade, och varför. En flaskhals man känner till och har valt att leva med är också ett beslut.*
+Bilder: Vi visar för närvarande inga bilder, så vi skippar bildoptimering för nu. Vad vi inte tacklade är lazy-loading, WebP-konvertering eller responsiva storlekar. Detta blir relevant när vi senare lägger till illustrationer eller fotogalleri.
+
+Caching från Contentful: Vi hämtar redaktionsnotiserna från CMS vid varje sidladdning. En service worker eller bättre cache-headers kunde spara bandbredd för återkommande besökare, men vi prioriterade kodstabilitet framför detta.
 
 
