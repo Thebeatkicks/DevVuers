@@ -14,25 +14,25 @@
                 "total-byte-weight": [
                     "error",
                     {
-                        "maxNumericValue": 300000
+                        "maxNumericValue": 80000
                     }
                 ],
                 "resource-summary:script:size": [
                     "error",
                     {
-                        "maxNumericValue": 150000
+                        "maxNumericValue": 70000
                     }
                 ],
                 "cumulative-layout-shift": [
                     "error",
                     {
-                        "maxNumericValue": 0.1
+                        "maxNumericValue": 0.06
                     }
                 ],
                 "largest-contentful-paint": [
                     "warn",
                     {
-                        "maxNumericValue": 2500
+                        "maxNumericValue": 2000
                     }
                 ]
             }
