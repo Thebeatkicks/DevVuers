@@ -20,9 +20,10 @@
 
 | # | Vad vi ändrade | Siffran vi ville flytta | Före | Efter | PR |
 |---|---|---|---|---|---|
-| 1 | Lagt populära guider i en egen komponent | CLS | 0,18 | 0,18 | RÖTT |
+| 1 | Lagt populära guider i en egen komponent | CLS i startsidan | 0,18 | 0,18 | RÖTT |
 | 2 | Lade till gzip i nginx | JavaScript och totalvikten | 148-150 kb & 159-163 kb | 62-63 kb & 70-73 kb | RÖTT |
-| 3 | Lade en min-height för notiserna som visas på home | CLS | 0,18 | 0,05 | RÖTT |
+| 3 | Lade en min-height för notiserna som visas på home | CLS | 0,18 | 0,05 | GRÖN |
+| 4 | Ändrat importeringarna i routes index.js filen | LCP i startsidan | 2,1 | 1,7 | GRÖNT |
 
 ## Efter
 
