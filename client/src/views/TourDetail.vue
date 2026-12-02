@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watchEffect } from "vue";
+import { ref, computed, watch } from "vue";
 import { useRoute } from "vue-router";
 import type { Tour, TourLog } from "@utpost/shared";
 import { elevationGain } from "../lib/tours";
+import PhotoUpload from "./PhotoUpload.vue";
 
 // Tour från kontraktet, plus mätpunkterna som API:et skickar med
 type TourWithLogs = Tour & { logs: TourLog[] };
@@ -12,20 +13,24 @@ const tourDetails = ref<TourWithLogs | null>(null);
 const loading = ref(true);
 const errorParagraph = ref<string | null>(null);
 
-watchEffect(async () => {
-  try {
-    const response = await fetch(`/api/tours/${String(route.params.id)}`);
-    if (!response.ok) {
-      throw new Error(`API svarade ${response.status}`);
+watch(
+  () => route.params.id,
+  async (id) => {
+    try {
+      const response = await fetch(`/api/tours/${String(id)}`);
+      if (!response.ok) {
+        throw new Error(`API svarade ${response.status}`);
+      }
+      tourDetails.value = (await response.json()) as TourWithLogs;
+    } catch (error) {
+      console.error("Kunde inte hämta turens detaljer", error);
+      errorParagraph.value = "Kunde inte ladda turen.";
+    } finally {
+      loading.value = false;
     }
-    tourDetails.value = (await response.json()) as TourWithLogs;
-  } catch (error) {
-    console.error("Kunde inte hämta turens detaljer", error);
-    errorParagraph.value = "Kunde inte ladda turen.";
-  } finally {
-    loading.value = false;
-  }
-});
+  },
+  { immediate: true },
+);
 
 const climb = computed<number>(() =>
   tourDetails.value ? elevationGain(tourDetails.value.logs) : 0,
@@ -49,6 +54,7 @@ const climb = computed<number>(() =>
         {{ log.elevation_m ?? "–" }} m · {{ log.heart_rate ?? "–" }} slag/min
       </li>
     </ol>
+    <PhotoUpload :tour-id="tourDetails.id" />
   </div>
 </template>
 
