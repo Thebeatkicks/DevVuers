@@ -1,7 +1,7 @@
 # CI/CD-pipeline
 
 Workflowen finns i `.github/workflows/ci.yml`.
-Den körs på pull requests och på push till main.
+Den körs på pull requests och på push till main. På en PR körs sex kontroller; de två deployjobben hoppas över. På main körs alla åtta jobb.
 
 ## Flöde
 
@@ -12,14 +12,16 @@ flowchart TD
   PR --> B[Bygg]
   PR --> I[Integration]
   PR --> SEC[Säkerhet]
+  PR --> PERF[Prestanda]
 
   Q --> IMG[Image]
   B --> IMG
 
-  Q --> CHECK{Alla fem jobb gröna?}
+  Q --> CHECK{Alla sex kontroller gröna?}
   B --> CHECK
   I --> CHECK
   SEC --> CHECK
+  PERF --> CHECK
   IMG --> CHECK
 
   CHECK -->|Nej| FIX[Åtgärda och pusha igen]
@@ -36,7 +38,9 @@ flowchart TD
 ```
 
 Image-jobbet väntar på Kvalitet och Bygg.
-Integration och Säkerhet kör parallellt. Det aktiva rulesetet kräver att alla fem kontroller är gröna före merge: Kvalitet, Bygg, Integration, Image och Säkerhet.
+Integration, Säkerhet och Prestanda kan köras parallellt med Kvalitet och Bygg. Det aktiva rulesetet kräver sex gröna kontroller före merge: Kvalitet, Bygg, Integration, Image, Säkerhet och Prestanda.
+
+Diagrammets main-del visar leveransflödet översiktligt. Jobbens faktiska beroenden är: Image väntar på Kvalitet och Bygg, staging-deploy väntar på Image och Integration, och Functions-deploy väntar på Kvalitet. Deployjobben väntar alltså inte på samtliga sex kontroller i main-körningen. För M10-taggen kontrolleras att alla åtta jobb har lyckats på samma commit.
 
 ## Jobb
 
@@ -46,6 +50,7 @@ Integration och Säkerhet kör parallellt. Det aktiva rulesetet kräver att alla
 | Bygg | npm ci och npm run build | Fel i bygget av Vue-klienten |
 | Integration | Databasservices, npm ci, seed, migrering och test:api | Fel i GraphQL, databasåtkomst, N+1 och inloggningskrav |
 | Säkerhet (M8) | npm audit för produktionsberoenden, Trivy på repot, Compose-bygge och appstart, kontroll av API-användare, Trivy på API-imagen och ZAP baseline | Sårbara beroenden, hemligheter, felkonfigurerade Dockerfiler, sårbarheter i runtime-imagen och brister i HTTP-headers |
+| Prestanda (M10) | Compose-bygge och appstart, Lighthouse på tre sidor med tre körningar per sida samt budgetkontroll | Överskriden totalvikt, JavaScript-storlek och CLS; varnar vid för hög LCP |
 | Image | Bygger API- och klientimages | Fel i Docker-byggena |
 | Deploy → Azure staging | Efter grön Image och Integration på push till `main`; OIDC-inloggning, uppdaterar API- och klientimage, väntar på rätt health-SHA och röktestar GraphQL | Fel i deploy, revisionens start, konfiguration eller databassvar |
 | Deploy → Azure Functions | Efter grön Kvalitet på push till `main`; `npm ci --omit=dev` i `functions/`, OIDC-inloggning, publicerar `functions/` till Azure Functions och röktestar `/api/process-image` | Fel i funktionsdeploy, konfiguration, funktionsnyckel eller svar från `process-image` |
@@ -63,6 +68,28 @@ Jobbet uppdaterar först API-containern och sedan klientcontainern i Azure Conta
 Deploy är **inte** en status check som kan godkännas före merge. På en pull request hoppas jobbet över. Det körs efter merge, på den commit som faktiskt hamnade på `main`; om Deploy misslyckas blir staging inte uppdaterad även om själva merge-committen ligger kvar på `main`.
 
 `Deploy → Azure Functions` körs också endast vid push till `main` (och hoppas över på pull requests). Det väntar på `Kvalitet`, installerar funktionens beroenden i `functions/`, loggar in i Azure med OIDC, publicerar paketet till `AZURE_FUNCTION_APP` och kör ett röktest mot `/api/process-image` med funktionsnyckeln.
+
+## Prestanda (M10)
+
+Jobbet `performance`, med namnet **Prestanda**, körs på varje pull request och push till main:
+
+1. Bygger och startar appen med `docker compose up -d --build --wait` och en tillfällig slumpad JWT-hemlighet.
+2. Kör `npm run perf -- --runs 3` mot startsidan, en guide och en tur. Skriptet väntar på API:et och hämtar Lighthouse CI via `npx`; jobbet behöver ingen separat `npm ci` på runnern.
+3. Kör `npx --yes @lhci/cli@0.16.1 assert` mot budgeten i `lighthouserc.json`.
+4. Försöker alltid ladda upp `.lighthouseci` som artefakten `lighthouse-rapporter`, även vid fel. Rapporterna sparas i sju dagar. Vid fel skrivs även API- och klientloggar ut.
+
+Budgeten i den aktuella konfigurationen är:
+
+| Mätvärde | Gräns | Nivå |
+|---|---|---|
+| Totalvikt | 80 000 bytes | `error` |
+| JavaScript | 70 000 bytes | `error` |
+| CLS | 0,06 | `error` |
+| LCP | 2 000 ms | `warn` |
+
+Överskridna `error`-gränser gör jobbet rött och blockerar merge eftersom Prestanda är obligatoriskt. LCP över gränsen ger en varning och stoppar inte i sig jobbet. Workflowens `--runs 3` styr antalet mätningar även om `collect.numberOfRuns` i konfigurationsfilen är 1.
+
+Se [prestandadokumentationen](performance.md) för mätningar och optimeringar. Budgetvärdena ovan är avlästa direkt ur `lighthouserc.json`.
 
 ## Säkerhet (M8)
 
@@ -183,6 +210,7 @@ Det aktiva rulesetet för main kräver:
   - Integration
   - Image
   - Säkerhet
+  - Prestanda
 - Att branchen är uppdaterad mot main.
 
 Rulesetet blockerar även force push och borttagning av main.
@@ -190,9 +218,17 @@ Bypass-listan är tom.
 
 [Ruleset för main](https://github.com/Thebeatkicks/DevVuers/rules/23586241)
 
-**Verifierat 2026-11-18:** rulesetet är aktivt för standardbranchen main och kräver samtliga fem kontroller från GitHub Actions, inklusive **Säkerhet**. Kravet på minst ett godkännande, uppdaterad branch och skydd mot force push och borttagning är kvar. Bypass-listan är tom.
+**Verifierat 2026-12-03:** rulesetet är aktivt för standardbranchen main och kräver samtliga sex kontroller från GitHub Actions, inklusive **Säkerhet** och **Prestanda**. Kravet på minst ett godkännande, uppdaterad branch och skydd mot force push och borttagning är kvar. Bypass-listan är tom.
 
 ## Verifiering och mätningar
+
+### M10: åtta jobb och tagg
+
+[Main-körning 46650557523](https://github.com/Thebeatkicks/DevVuers/actions/runs/46650557523) har åtta lyckade jobb på commit `1ebb59a3119ee929d7f148466cefdb609fb5df18`: Kvalitet, Bygg, Integration, Säkerhet, Prestanda, Image och båda deployjobben.
+
+Detta är ett historiskt körningsbevis, inte en verifiering av senare commits eller en färdig M10-tagg. Före taggning ska leveranscommitten på main ha samtliga åtta jobb med resultatet `success`. Taggen M10 ska peka på exakt den commiten; commit-SHA och Actions-länk dokumenteras i [#135](https://github.com/Thebeatkicks/DevVuers/issues/135).
+
+### Tidigare integrationsmätning
 
 Alla fyra jobb passerade i följande körning på main:
 
