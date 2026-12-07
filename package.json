@@ -25,9 +25,13 @@
     "codegen": "npm run codegen --workspace=client",
     "test:api": "npm run test --workspace=api",
     "perf": "node scripts/perf.mjs",
-    "mat": "node scripts/mat-upload.mjs"
+    "mat": "node scripts/mat-upload.mjs",
+    "ai:review": "node scripts/ai-review.mjs",
+    "ai:test": "node scripts/ai-test.mjs",
+    "ai:fel": "node scripts/ai-explain.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
     "concurrently": "^9.1.2"
   }
 }
