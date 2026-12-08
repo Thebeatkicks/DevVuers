@@ -4,11 +4,20 @@
 
 ## Vad vi kopplade in
 
-*Två eller tre meningar: vilket steg, när det körs, vad det får se och vad det får göra. Vad kostar en granskning (raden `Tokens:` i jobbets logg)?*
+Vi valde att koppla in modellen `claude-opus-5-5` med `effoert: medium`, `max_tokens: 16 000` och server-side fallback via SDK:t `@anthropic-ai/sdk 1.12.0`. Workflowen `.github/workflows/ai-review.yml`(jobbet AI-granskning (förslag)) triggas automatiskt vid `pull_request`-händelserna `opened` och `synchronize`, dock inte på PR:ar från forkar. Den skapar en diff för ändringar i `client/src/` och `api/src/` och kör `npm run ai:review`, vilket i sin tur kör `scripts/ai-review.mjs` och `scripts/lib/claude.mjs`.
+
+Workflowen har endast rättigheterna`contents: read` och `pull-requests: write`, så AI:n får bara läsa koden och lämna en rådgivande kommentar på PR:en som innebär att den aldrig stoppar en merge och ingår inte i branch protection. Modellpriset är $4 per miljon in-tokens och $20 per miljon ut-tokens (tänkande inräknat), och exakt tokenåtgång för varje körning loggas på raden `Tokens:` i jobbets logg.
 
 ## Vad vi skickar, och till vem
 
 *Vilken kod lämnar repot när steget körs? Läs leverantörens dokumentation om hur det ni skickar lagras och används, och svara med länk och datum: sparas det, hur länge, och tränas modeller på det?*
+
+När granskningen körs skickar vi endast git-diffen (filen + ändrade rader) och filer under `client/src/` och `api/src/`, där genererade GraphQL-typer i `client/src/gql/` är bortfiltrerade. Tillsammans med diffen skickas även den fasta systemprompten i `scripts/ai-review.mjs` som beskriver projektet och granskningsreglerna. Diffar som är tomma eller större än 1 500 rader hoppas över helt, och diffar över 60 000 tecken kapas innan de skickas. Vi skickar alltså inte resten av repot (`docs/`, lockfiler, bilder, `.env`), PR-titel, PR-beskrivning, kommentarer eller databasdata.
+
+Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics villkor och datapolicy tränas inga modeller på data från API:et som standard. Prompts och svar sparas automatiskt i upp till 30 dagar i Anthropics backend (bland annat för drift och missbruksskydd) och raderas därefter, om inte ett anrop flaggas för brott mot användningspolicyn.
+
+- **Villkor och datapolicy:** [Anthropic Commercial Terms of Service](https://www.anthropic.com/legal/commercial-terms) och [Anthropic Privacy Center](https://privacy.anthropic.com/)
+- **Kontrollerat:** 2026-12-08
 
 ## Utvärderingen
 
