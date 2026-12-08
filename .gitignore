@@ -4,3 +4,6 @@ dist
 uploads
 api.log
 .lighthouseci
+diff.patch
+review.md
+logg.txt
