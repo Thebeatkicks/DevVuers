@@ -40,7 +40,7 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 | | |
 |---|---|
 | Prompten |Skriv en Vue 3-komponent ``ElevationProfile.vue`` med ``<script setup lang="ts">``. Den ska visa en höjdprofil för en tur som en linjegraf i svg i ren svg. Ta en props ``logs`` med turens mätpunkter och rita höjden övertid. Lägg den på turens detaljsida. |
-| Commiten med den genererade koden, orörd | |
-| PR:en med anpassningarna | |
-| Det vi ändrade, och varför (tre saker räcker) | |
-| Det modellen gissade som inte stämde med vårt repo | |
+| Commiten med den genererade koden, orörd |[`0c553c1`](https://github.com/Thebeatkicks/DevVuers/commit/0c553c1) |
+| PR:en med anpassningarna |https://github.com/Thebeatkicks/DevVuers/pull/151 |
+| Det vi ändrade, och varför (tre saker räcker) |**1. Formatering med Prettier** (`ce404e2`, `b8106ba`). Den genererade koden och våra tester följde inte projektets Prettier-regler, så CI-jobbet Kvalitet blev rött. Vi körde `npm run format`, först på komponenten och sedan på testfilen. Utan det går PR:en inte att merga.<br>**2. Tester** (`dc6db19`). Modellen levererade ingen testfil, men projektets komponenter har tester. Vi skrev `ElevationProfile.test.ts` för inga punkter, en punkt, saknad höjd, helt platt höjd och osorterad ordning, så att kantfallen bevisas och inte bara antas.<br>**3. Färgvariabler** (`aebc563`). Modellen hårdkodade hex-färger (`#2a7d4f`, `#ccc`, `#555`). Vi bytte till variablerna i `base.css` (`--color-text`, `--color-border`, `--color-heading`), så att grafen följer ljust och mörkt läge som resten av appen.|
+| Det modellen gissade som inte stämde med vårt repo |Modellen fick ingen information om projektets konventioner och gissade därför fel på tre punkter: Prettier-formatet, att tester ingår i leveransen och att färger ska komma från CSS-variabler i `base.css`. Datatypen `TourLog` och fältet `elevation_m` (som kan vara `null`) stämde, eftersom typerna ligger i `@utpost/shared`. |
