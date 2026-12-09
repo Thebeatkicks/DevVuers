@@ -39,7 +39,7 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 
 | | |
 |---|---|
-| Prompten | |
+| Prompten |Skriv en Vue 3-komponent ``ElevationProfile.vue`` med ``<script setup lang="ts">``. Den ska visa en höjdprofil för en tur som en linjegraf i svg i ren svg. Ta en props ``logs`` med turens mätpunkter och rita höjden övertid. Lägg den på turens detaljsida. |
 | Commiten med den genererade koden, orörd | |
 | PR:en med anpassningarna | |
 | Det vi ändrade, och varför (tre saker räcker) | |
