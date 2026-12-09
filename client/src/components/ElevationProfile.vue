@@ -66,24 +66,24 @@ const path = computed(() => {
         :y1="HEIGHT - PADDING"
         :x2="WIDTH - PADDING"
         :y2="HEIGHT - PADDING"
-        stroke="#ccc"
+        class="axis"
       />
       <line
         :x1="PADDING"
         :y1="PADDING"
         :x2="PADDING"
         :y2="HEIGHT - PADDING"
-        stroke="#ccc"
+        class="axis"
       />
-      <path :d="path" fill="none" stroke="#2a7d4f" stroke-width="2" />
-      <text :x="PADDING + 4" :y="PADDING" font-size="12" fill="#555">
+      <path :d="path" fill="none" class="line" stroke-width="2" />
+      <text :x="PADDING + 4" :y="PADDING" font-size="12" class="label">
         {{ maxElevation }} m
       </text>
       <text
         :x="PADDING + 4"
         :y="HEIGHT - PADDING - 4"
         font-size="12"
-        fill="#555"
+        class="label"
       >
         {{ minElevation }} m
       </text>
@@ -96,8 +96,17 @@ const path = computed(() => {
   width: 100%;
   height: auto;
 }
+.axis {
+  stroke: var(--color-border);
+}
+.line {
+  stroke: var(--color-heading);
+}
+.label {
+  fill: var(--color-text);
+}
 .muted {
-  color: #777;
+  color: var(--color-text);
   font-size: 14px;
 }
 </style>
