@@ -36,7 +36,8 @@ const path = computed(() => {
 
   return points.value
     .map((p, i) => {
-      const x = PADDING + ((p.time - minTime) / timeSpan) * (WIDTH - 2 * PADDING);
+      const x =
+        PADDING + ((p.time - minTime) / timeSpan) * (WIDTH - 2 * PADDING);
       const y =
         HEIGHT -
         PADDING -
@@ -78,7 +79,12 @@ const path = computed(() => {
       <text :x="PADDING + 4" :y="PADDING" font-size="12" fill="#555">
         {{ maxElevation }} m
       </text>
-      <text :x="PADDING + 4" :y="HEIGHT - PADDING - 4" font-size="12" fill="#555">
+      <text
+        :x="PADDING + 4"
+        :y="HEIGHT - PADDING - 4"
+        font-size="12"
+        fill="#555"
+      >
         {{ minElevation }} m
       </text>
     </svg>
