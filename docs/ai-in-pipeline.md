@@ -25,9 +25,12 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 
 | PR | Punkten i några ord | Träff / miss / oavgjord | Varför | Vad vi gjorde |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
+| [#151](https://github.com/Thebeatkicks/DevVuers/pull/151) | Påpekar att `.muted` (`color: #777`) i `ElevationProfile.vue` bara har kontrasten 4,48:1 mot vit bakgrund, under WCAG AA (4,5:1) för 14px-text. | Träff | Kontrastberäkningen stämmer (4,48:1 < 4,5:1) och fångar ett verkligt tillgänglighetsfel som varken ESLint eller tester kontrollerar. | Bytte bort hårdkodade färger (inkl. `#777`) till projektets tema-variabler (`var(--color-text)`) i commit `aebc563`. |
+| [#151](https://github.com/Thebeatkicks/DevVuers/pull/151) | Varnar för att `Math.min(...points)` och `Math.max(...points)` kan kasta `RangeError` vid mycket långa GPS-loggar (tiotusentals punkter) och föreslår loop eller `reduce`. | Träff | Tekniskt korrekt risk i JavaScript när punktlistan saknar övre gräns, även om risken i praktiken är låg för normalstora turer i Utpost i dag. | Bedömde risken som låg för nuvarande datamängd och lämnade koden oförändrad i PR #151. |
+| [#152](https://github.com/Thebeatkicks/DevVuers/pull/152) | Varnar för att `/logga-in` i `RegisterView.vue` kan vara en död länk eftersom routern inte ändrades i diffen. | Oavgjord (kunde inte veta) | AI:n ser bara diffen och inte `client/src/router/index.js`, där `/logga-in` redan finns som huvudroute (och `/login` bara är ett alias). | Kontrollerade routern, svarade på kommentaren i PR:en och behöll `/logga-in`. |
+| [#152](https://github.com/Thebeatkicks/DevVuers/pull/152) | Ifrågasätter att `RegisterView.test.ts` nollställer och kontrollerar `useAuthStore` och `getToken()` när vyn registrerar via `useSessionStore`. | Oavgjord (kunde inte veta) | AI:n ser bara diffen och inte `client/src/stores/session.ts`, där `session.register()` delegerar direkt till `useAuthStore().register()` och sätter token i `lib/token.ts`. Den ser inte heller att testet passerade i CI. | Verifierade kopplingen i `session.ts`, svarade på kommentaren i PR:en och behöll testet oförändrat. |
+
+**Sammanfattning (2 av 4 träffar, 2 av 4 oavgjorda):** Granskningen är pålitlig för lokala, tekniska problem som syns helt inom diffen — till exempel färgkontrast och JavaScript-kantfall som `Math.min(...)` med spread. Vi kan däremot inte lita på kommentarer som bygger på antaganden om filer utanför diffen (som routes i `router/index.js`, beroenden mellan Pinia-stores eller testresultat i CI). Vi såg också att svaren varierar mellan körningar på samma kod: i PR #151 sa modellen "Inget att anmärka på" i de sista körningarna trots att `Math.min(...)` fortfarande låg kvar, vilket bekräftar att en människa alltid måste granska koden själv.
 
 ## Våra regler
 
