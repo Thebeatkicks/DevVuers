@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import type { Tour, TourLog } from "@utpost/shared";
 import { elevationGain } from "../lib/tours";
 import PhotoUpload from "./PhotoUpload.vue";
+import ElevationProfile from "../components/ElevationProfile.vue";
 
 // Tour från kontraktet, plus mätpunkterna som API:et skickar med
 type TourWithLogs = Tour & { logs: TourLog[] };
@@ -47,6 +48,7 @@ const climb = computed<number>(() =>
       {{ tourDetails.logs.length }} mätpunkter · {{ climb }} höjdmeter
     </p>
     <p v-if="tourDetails.notes">{{ tourDetails.notes }}</p>
+    <ElevationProfile :logs="tourDetails.logs" />
     <h2>Mätpunkter</h2>
     <ol class="logs">
       <li v-for="log in tourDetails.logs" :key="log.id">
