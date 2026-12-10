@@ -1,7 +1,5 @@
 # AI i flödet
 
-*Skrivs i M11. Här står vad ni har kopplat in, hur ofta det har rätt och vilka regler ni har för det. Underlaget är era egna PR:ar, inte labbens. Ni ska kunna säga när ni litar på kommentaren och när ni inte gör det – med exempel.*
-
 ## Vad vi kopplade in
 
 Vi valde att koppla in modellen `claude-opus-5-5` med `effoert: medium`, `max_tokens: 16 000` och server-side fallback via SDK:t `@anthropic-ai/sdk 1.12.0`. Workflowen `.github/workflows/ai-review.yml`(jobbet AI-granskning (förslag)) triggas automatiskt vid `pull_request`-händelserna `opened` och `synchronize`, dock inte på PR:ar från forkar. Den skapar en diff för ändringar i `client/src/` och `api/src/` och kör `npm run ai:review`, vilket i sin tur kör `scripts/ai-review.mjs` och `scripts/lib/claude.mjs`.
@@ -9,8 +7,6 @@ Vi valde att koppla in modellen `claude-opus-5-5` med `effoert: medium`, `max_to
 Workflowen har endast rättigheterna`contents: read` och `pull-requests: write`, så AI:n får bara läsa koden och lämna en rådgivande kommentar på PR:en som innebär att den aldrig stoppar en merge och ingår inte i branch protection. Modellpriset är $4 per miljon in-tokens och $20 per miljon ut-tokens (tänkande inräknat), och exakt tokenåtgång för varje körning loggas på raden `Tokens:` i jobbets logg.
 
 ## Vad vi skickar, och till vem
-
-*Vilken kod lämnar repot när steget körs? Läs leverantörens dokumentation om hur det ni skickar lagras och används, och svara med länk och datum: sparas det, hur länge, och tränas modeller på det?*
 
 När granskningen körs skickar vi endast git-diffen (filen + ändrade rader) och filer under `client/src/` och `api/src/`, där genererade GraphQL-typer i `client/src/gql/` är bortfiltrerade. Tillsammans med diffen skickas även den fasta systemprompten i `scripts/ai-review.mjs` som beskriver projektet och granskningsreglerna. Diffar som är tomma eller större än 1 500 rader hoppas över helt, och diffar över 60 000 tecken kapas innan de skickas. Vi skickar alltså inte resten av repot (`docs/`, lockfiler, bilder, `.env`), PR-titel, PR-beskrivning, kommentarer eller databasdata.
 
@@ -20,8 +16,6 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 - **Kontrollerat:** 2026-12-08
 
 ## Utvärderingen
-
-*Minst tre punkter ur AI-kommentarer på era egna PR:ar. Minst en där granskningen hade fel eller inte kunde veta.*
 
 | PR | Punkten i några ord | Träff / miss / oavgjord | Varför | Vad vi gjorde |
 |---|---|---|---|---|
@@ -37,8 +31,6 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 *Tre till fem rader. När läser ni kommentaren, vem svarar på den, vad händer när ni inte håller med, och vad får modellen aldrig avgöra?*
 
 ## Den genererade komponenten
-
-*En Vue-komponent i ert Utpost som en språkmodell skrev först och ni sedan gjorde till er egen.*
 
 | | |
 |---|---|
