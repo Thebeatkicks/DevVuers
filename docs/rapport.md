@@ -110,4 +110,8 @@ PR-urvalet nedan bygger på PR-författare i GitHub och är ett förslag. Var oc
 - [PR #97](https://github.com/Thebeatkicks/DevVuers/pull/97): satte upp Azure-staging.
 - [PR #123](https://github.com/Thebeatkicks/DevVuers/pull/123): införde säkerhetsskanning i pipelinen.
 
-**[FYLL I – Henriks eget stycke]** Mitt konkreta bidrag, ett val jag gjorde och vad jag lärde mig.
+Jag har här bidragit med att hosta hela projektet i Azure. Jag har gjort alla kopplingar och sett till att det funkar live.
+
+Ett konkret val jag gjorde var att besluta vad AI får och inte får göra. Jag känner stor respekt för AI:s styrkor och potentiella hot. Jag har arbetat för att ha en balanserad användning av AI i projektet. 
+
+Jag har fått bättre koll på skillnaden mellan att hyra en server, använda en färdig plattform och använda en färdig tjänst. I Azure Container Apps sköter leverantören mycket av miljön, medan vi ansvarar för appen och dess konfiguration. Det har varit väldigt spännande att få insikt i hur stort Azure Container Apps är och hur mycket funktioner som finns där. Man får ny respekt för devOpsare
