@@ -93,7 +93,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Vad jag förstått
 
-
+Jag har fått en bättre förståelse för GraphQL och hur klienten kan fråga efter just den information som behövs. Det kan minska mängden onödig data jämfört med våra befintliga REST-anrop. Däremot betyder det inte automatiskt att databasen gör mindre arbete. Vi har också arbetat vidare med hur appen byggs till containerimages i vår pipeline.
 
 ### Var det syns i mitt arbete
 
@@ -109,7 +109,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Vad jag förstått
 
-
+Jag har förstått mer av varför det inte räcker att testa varje del för sig. En komponent kan fungera med testdata samtidigt som kopplingen till det riktiga API:et är trasig. Integrationstesterna hjälper oss att kontrollera att delarna fungerar tillsammans. Vi har också kontrollerat att ett misslyckat test faktiskt kan stoppa en merge.
 
 ### Var det syns i mitt arbete
 
@@ -124,7 +124,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 **Kursmål:** Cloud 1
 
 ### Vad jag förstått
-
+Jag har fått bättre koll på skillnaden mellan att hyra en server, använda en färdig plattform och använda en färdig tjänst. I Azure Container Apps sköter leverantören mycket av miljön, medan vi ansvarar för appen och dess konfiguration. Det har varit väldigt spännande att få insikt i hur stort Azure Container Apps är och hur mycket funktioner som finns där. Man får ny respekt för devOpsare
 
 ### Var det syns i mitt arbete
 
@@ -140,6 +140,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Vad jag förstått
 
+Jag har börjat förstå serverless och varför vissa uppgifter kan köras som separata funktioner. I vårt fall handlar det om bildbearbetning, så att resten av API:et inte behöver bli lika upptaget. Funktionen kan däremot ta lite tid att starta efter vila. Jag har också förstått att Serverless Framework är ett verktyg för att konfigurera och publicera funktioner, medan vi använder Azures egna verktyg.
 
 ### Var det syns i mitt arbete
 
@@ -155,6 +156,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Vad jag förstått
 
+Jag har fått bättre förståelse för OWASP Top 10, som samlar vanliga och allvarliga säkerhetsrisker utifrån data och erfarenheter från branschen. I vårt projekt har vi bland annat arbetat med behörigheter, säkerhetsinställningar och sårbara paket. Det räcker inte att gömma en knapp i gränssnittet, utan API:et måste också kontrollera vem som får göra vad. Tester och skannrar hjälper oss att hitta brister, men fångar inte allt.
 
 ### Var det syns i mitt arbete
 
@@ -169,7 +171,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 **Kursmål:** Fullstack 9
 
 ### Vad jag förstått
-
+Jag har fått en bättre bild av vad ett headless CMS är. Redaktören kan hantera och publicera innehåll i Contentful, medan vår Vue-app bestämmer hur det visas. Det ger mer stöd för redigering och utkast än en vanlig databastabell. Vi har också arbetat med att spara hämtat innehåll tillfälligt och tömma den cachen när CMS:et meddelar att något har ändrats.
 
 ### Var det syns i mitt arbete
 
@@ -185,7 +187,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Vad jag förstått
 
-
+Jag har börjat förstå skillnaden mellan att bygga upp sidan i webbläsaren, på servern eller i förväg. Vår app använder Vue för att bygga upp sidan i webbläsaren. Genom teamets prestandaarbete har jag fått bättre koll på både hur snabbt innehållet visas och varför sidan ibland hoppar runt under laddningen. Att mäta före och efter hjälper oss att se om en ändring faktiskt gör skillnad.
 
 ### Var det syns i mitt arbete
 
@@ -193,7 +195,6 @@ Teamets prestandaarbete: [PR #129](https://github.com/Thebeatkicks/DevVuers/pull
 
 Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull/147)
 
-[Fyll i din egen insats i prestandaarbetet, exempelvis en mätning eller granskning, och länka till den.]
 
 ### Kvar att förstå
 
@@ -205,6 +206,7 @@ Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull
 
 ### Vad jag förstått
 
+Jag har fått bättre förståelse för varför vi delar upp appen i vyer, komponenter och gemensam kod. Det blir lättare att hitta och ändra saker när varje del har ett tydligt ansvar. Delade typer och funktioner gör också att vi slipper skriva samma sak på flera ställen. Alla sidor behöver dessutom inte laddas direkt, utan vissa kan hämtas först när användaren öppnar dem.
 
 ### Var det syns i mitt arbete
 
@@ -219,6 +221,8 @@ Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull
 **Kursmål:** Fri post
 
 ### Vad jag förstått
+
+Jag har arbetat med att koppla in AI-granskning i vårt PR-flöde. Jag ser det som ett extra stöd som kan uppmärksamma saker vi behöver titta närmare på. Förslagen behöver fortfarande kontrolleras mot koden och våra tester. Därför är granskningen rådgivande och vi ansvarar själva för vilka ändringar vi gör.
 
 ### Var det syns i mitt arbete
 
