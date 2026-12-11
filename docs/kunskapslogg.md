@@ -20,9 +20,6 @@
 | Fullstack 8 – OWASP | 46 | [PR #122](https://github.com/Thebeatkicks/DevVuers/pull/122), [PR #123](https://github.com/Thebeatkicks/DevVuers/pull/123) |
 | Fullstack 9 – headless CMS | 47 | [PR #126](https://github.com/Thebeatkicks/DevVuers/pull/126), [PR #127](https://github.com/Thebeatkicks/DevVuers/pull/127) |
 
-## Att fylla i
-
-Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv din egen insats och fyll i en fråga under ”Kvar att förstå”. Länkarna är färdiga.
 
 ## Vecka 38 – Ramverket och arbetssättet
 
@@ -30,9 +27,9 @@ Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv 
 
 ### Vad jag förstått
 
-- Vue delar upp gränssnittet i komponenter. Använd GuideCard och GuidesView som exempel: vad hör hemma i kortet och vad ansvarar hela sidan för?
-- Reaktivitet gör att vyn uppdateras när dess data ändras. Beskriv med ett konkret exempel hur data från API:et blir innehåll i en Vue-vy, och vad en komponent får via props.
-- Vite, komponentfiler och npm-skript bildar utvecklingsmiljön. Knyt arbetssättet till små brancher, PR-granskning och överenskommelser i teamet; arbetssättet ensamt visar inte kunskap om Vue.
+Jag har fått en lektion i Vue och hur det fungerar. Jag gillar hur vue delar upp gränssnittet i komponenter, men också hur en komponent är uppdelad i tre delar. Det gör att arbeta i en fil lite enklare än i React. 
+
+Jag har fått en djupare förståelse för Vue och lärt mig navigera i projektets filstruktur. 
 
 ### Var det syns i mitt arbete
 
@@ -40,7 +37,7 @@ Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv 
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilken del av Vues reaktivitet eller komponentansvar behöver jag kunna förklara bättre?]
+Svårt att felsöka i en hel kodbas efter fel. 
 
 ## Vecka 39 – Routing, state och CI
 
@@ -48,9 +45,7 @@ Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv 
 
 ### Vad jag förstått
 
-- Fullstack 5: Vue Router kopplar en adress till en vy. Förklara listvy och detaljvy samt hur ett id i URL:en bestämmer vilken data som ska hämtas.
-- Fullstack 5: ref lagrar reaktivt tillstånd och computed beräknar något utifrån det, exempelvis ett sökfilter. En Pinia-store delar tillstånd mellan vyer; jämför lokalt state med delat state i en store.
-- Cloud 3: CI kör automatiska kontroller på kodändringar. Använd ci.yml och npm-skripten för att förklara vad som körs, vad ett fel stoppar och skillnaden mellan att kontrollera kod och att driftsätta den.
+Under veckan har jag arbetat med automatiska kontroller som körs när vi skickar upp kod till GitHub. Det hjälper oss att upptäcka fel innan ändringarna slås ihop med resten av projektet. Jag har också förstått att det är skillnad på att kontrollera att koden fungerar och att publicera appen så att den går att använda.
 
 ### Var det syns i mitt arbete
 
@@ -58,7 +53,7 @@ Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv 
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: När räcker state i en komponent och när behöver flera vyer dela en store?]
+När räcker state i en komponent och när behöver flera vyer dela en store?
 
 ## Vecka 40 – TypeScript och kvalitetssäkring
 
@@ -66,9 +61,9 @@ Skriv om de tre stödpunkterna till egna ord: 3–5 rader per kursmål. Beskriv 
 
 ### Vad jag förstått
 
-- Fullstack 3: typer beskriver vilken form data ska ha och gör fel synliga vid typkontrollen. Knyt Guide-typen till API-klienten och Vue-komponenten. TypeScript validerar inte automatiskt inkommande JSON när programmet körs.
-- Cloud 5: lint, formatering, typkontroll och tester upptäcker olika fel. npm audit granskar beroenden, Trivy även repo/image och ZAP den körande webbappen. En grön skanning betyder inte att alla säkerhetsproblem är borta.
-- Cloud 6: en teststrategi prioriterar vad som behöver skyddas. Förklara skillnaden mellan tester av en liten funktion, en komponent och flera samverkande delar. Använd JWT-regressionstestet för att beskriva rött test före rättning och grönt efter.
+Jag har fått en bättre förståelse för varför vi använder TypeScript. Genom att beskriva vilken information till exempel en guide ska innehålla blir det lättare att upptäcka om vi använder datan på fel sätt. Det hjälper oss under utvecklingen, men information som kommer in i appen behöver fortfarande kontrolleras när den körs.
+
+Jag har också förstått varför vi har flera olika kontroller i projektet. Vissa hjälper oss att hålla koden enhetlig och hitta vanliga misstag, medan andra letar efter säkerhetsbrister i de paket vi använder eller i själva appen. Kontrollerna kompletterar varandra, men att allt är grönt betyder inte att appen är helt fri från fel.
 
 ### Var det syns i mitt arbete
 
