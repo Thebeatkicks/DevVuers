@@ -19,18 +19,35 @@ och klientens frågor till `client/src/gql/`.
 - Docker Desktop.
 - En lokal `api/.env` med `JWT_SECRET` och databasinställningar.
 
-För Node-processen i API-workspacet, kopiera `.env.example` från repots rot till `api/.env`. Om du använder Docker Compose, kopiera den också till `.env` i repots rot: Compose läser rotfilen för variabelinterpolering. Båda filerna ignoreras av Git. I PowerShell:
+### Förbered miljövariabler
+
+Kör kommandona från repots rot. I Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example api/.env
 Copy-Item .env.example .env
 ```
 
-Fyll i miljövariablerna innan API:et startas. `.env` är ignorerad
-av Git och ska inte committas.
+Öppna `api/.env` i VS Code och kontrollera att följande variabel finns:
 
-API-skripten läser `.env` automatiskt. Redan satta miljövariabler
-har företräde.
+```env
+JWT_SECRET=utpost-dev-secret-byt-i-molnet
+```
+
+`JWT_SECRET` är en miljövariabel, inte ett terminalkommando. Exemplet ovan är endast för lokal utveckling. Använd en separat, säker hemlighet i produktion.
+
+Kontrollera även databasinställningarna:
+
+```env
+DATABASE_URL=postgres://utpost:utpost@localhost:5433/utpost
+MONGO_URL=mongodb://utpost:utpost@localhost:27017/utpost?authSource=admin
+```
+
+För Docker Compose ska även rotens `.env` finnas. Compose använder den för variabelinterpolering.
+
+Fyll i miljövariablerna innan API:et startas. Båda `.env`-filerna ignoreras av Git och ska inte committas.
+
+API-skripten läser `api/.env` automatiskt. Redan satta miljövariabler har företräde.
 
 ## Lokal utveckling
 
@@ -70,21 +87,126 @@ npm run dev
 
 ### Klient, API och databaser i Docker
 
+Kontrollera först att Docker Desktop är igång.
+
+Starta databaserna:
+
+```bash
+docker compose up -d postgres mongo
+```
+
+Vänta tills båda databaserna är redo:
+
+```bash
+docker compose ps
+```
+
+På en tom utvecklingsdatabas körs seed och migrering från repots rot i en lokal PowerShell-terminal:
+
+```bash
+npm run seed
+```
+
+```bash
+npm run migrate:logs
+```
+
+Starta därefter hela applikationen:
+
 ```bash
 docker compose up --build -d
 ```
 
-På en tom utvecklingsdatabas:
+Kontrollera tjänsterna:
+
+```bash
+docker compose ps
+```
+
+Postgres och MongoDB ska visa `Healthy`. API och klient ska visa `Up`.
+
+**Viktigt:** Kör inte automatiskt följande kommandon inne i API-containern:
 
 ```bash
 docker compose exec api npm run seed
 docker compose exec api npm run migrate:logs
 ```
 
-Öppna klienten på http://localhost:3001.
+I den testade API-imagen finns inte `npm` i PATH. Det kan därför ge felet `executable file not found`. Använd kommandona lokalt från repots rot enligt instruktionerna ovan.
+
+Öppna klienten:
+
+http://localhost:3001
+
+GraphiQL via Nginx:
+
+http://localhost:3001/graphql
+
+API health:
+
+http://localhost:3001/api/health
+
+API-porten 4000 publiceras inte separat i den nuvarande Compose-filen. Därför fungerar inte nödvändigtvis `http://localhost:4000/graphql` när hela applikationen körs i Docker.
 
 Nginx skickar `/api` och `/graphql` vidare till API-containern.
-API-porten 4000 publiceras inte separat i den nuvarande Compose-filen.
+
+### Verifierad lokal Docker-start
+
+Följande har testats på Windows med PowerShell:
+
+- `npm ci` genomfördes.
+- Miljöfilerna skapades med `Copy-Item`.
+- PostgreSQL och MongoDB startades med Docker Compose.
+- `npm run seed` genomfördes lokalt.
+- `npm run migrate:logs` genomfördes lokalt.
+- `docker compose up --build -d` byggde och startade applikationens containrar.
+- `docker compose ps` visade att PostgreSQL och MongoDB var `Healthy` och att API och klient var `Up`.
+
+Health-kontrollen returnerade HTTP 200:
+
+```json
+{
+  "ok": true,
+  "sha": "dev",
+  "postgres": {
+    "ok": true
+  },
+  "mongoDb": {
+    "ok": true
+  }
+}
+```
+
+Detta bekräftar att API:et kan ansluta till båda databaserna.
+
+Resultatet av seedningen vid denna körning var:
+
+```text
+Seed klar: 12 användare, 40 guider, 200 turer, 5883 loggpunkter.
+Förberedda dokument: 200, mätpunkter: 5883
+```
+
+Antalet loggpunkter kan variera eftersom testdata genereras slumpmässigt.
+
+### Säkerhet vid npm audit
+
+`npm ci` kan visa säkerhetsvarningar från beroenden.
+
+Kontrollera först:
+
+```bash
+npm audit
+```
+
+Försök med vanliga kompatibla uppdateringar:
+
+```bash
+npm audit fix
+```
+
+Använd inte `npm audit fix --force` utan att först granska vilka versioner som ändras. `--force` kan installera nya huvudversioner och orsaka inkompatibilitet.
+
+Kontrollera alltid ändringar i `package.json` och `package-lock.json` och kör relevanta tester innan en sådan ändring committas.
 
 ### Databasadresser
 
