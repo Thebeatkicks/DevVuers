@@ -61,9 +61,7 @@ När räcker state i en komponent och när behöver flera vyer dela en store?
 
 ### Vad jag förstått
 
-Jag har fått en bättre förståelse för varför vi använder TypeScript. Genom att beskriva vilken information till exempel en guide ska innehålla blir det lättare att upptäcka om vi använder datan på fel sätt. Det hjälper oss under utvecklingen, men information som kommer in i appen behöver fortfarande kontrolleras när den körs.
-
-Jag har också förstått varför vi har flera olika kontroller i projektet. Vissa hjälper oss att hålla koden enhetlig och hitta vanliga misstag, medan andra letar efter säkerhetsbrister i de paket vi använder eller i själva appen. Kontrollerna kompletterar varandra, men att allt är grönt betyder inte att appen är helt fri från fel.
+Jag har fått bättre förståelse för TypeScript och hur typer hjälper oss att upptäcka när vi använder information på fel sätt. Vi har också arbetat med olika kontroller för kodstil, säkerhet och funktionalitet. Testerna kan kontrollera både små delar och hur flera delar fungerar tillsammans. Ett test som fångar ett fel kan sedan finnas kvar och upptäcka om samma problem kommer tillbaka.
 
 ### Var det syns i mitt arbete
 
@@ -78,10 +76,8 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 **Kursmål:** Fullstack 1 · Cloud 4
 
 ### Vad jag förstått
+Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med tabeller. I vårt projekt kan en tur och dess mätpunkter samlas i ett dokument, vilket passar information som ofta används tillsammans. Jag har också fått bättre koll på Docker och hur vi kan köra projektets olika delar i containrar. Det gör miljön mer enhetlig mellan våra datorer, men vi behöver fortfarande se till att datan sparas.
 
-- Fullstack 1: i MongoDB kan en tur och dess mätpunkter lagras i ett dokument. Inbäddning passar när punkterna läses tillsammans; användare och guider kan refereras med id eftersom de har egna livscykler.
-- Fullstack 1: dokumentmodellen behöver fortfarande struktur, index och kontroller. Migreringen räknar både turer och mätpunkter i PostgreSQL och MongoDB för att upptäcka tappad data. Två databaser innebär också mer drift och ansvar för referenser.
-- Cloud 4: en Dockerfile beskriver hur en image byggs, och en container är en körande instans. Compose kopplar ihop tjänster, nätverk och konfiguration. Förklara varför databasens lagring måste hanteras separat från en container som kan ersättas.
 
 ### Var det syns i mitt arbete
 
@@ -97,9 +93,7 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- Fullstack 2: ett schema anger vilka typer och fält API:et erbjuder. En query väljer fält, en resolver hämtar deras värden och en mutation ändrar data. Visa en verklig fråga från turvyn.
-- Fullstack 2: fältval kan minska mängden data till klienten men tar inte automatiskt bort N+1-frågor i databasen. Skilj antal HTTP-anrop, svarsstorlek och databasfrågor när du förklarar jämförelsen med REST.
-- Cloud 3: Image-jobbet bygger/publicerar containerimages som kan användas vid deploy. Förklara hur klientens byggsteg och nginx hör ihop, och varför en publicerad image inte i sig betyder att appen är driftsatt.
+
 
 ### Var det syns i mitt arbete
 
@@ -115,9 +109,7 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- En komponent kan fungera med mockad data samtidigt som det verkliga API:et eller databaskopplingen är trasig. Integrationstester kontrollerar att flera riktiga delar fungerar tillsammans.
-- Testdatabaser i CI ger ett kontrollerat utgångsläge. Beskriv hur testet förbereder data och vilket faktiskt fel det upptäcker; undvik att beskriva ett API-test som ett fullständigt webbläsartest.
-- Ett obligatoriskt Integration-jobb kan hindra merge när testerna är röda. Den avsiktligt felande test-PR:en visar att skyddet fungerar; det är inte bara en grön körning som är värdefull.
+
 
 ### Var det syns i mitt arbete
 
@@ -133,9 +125,6 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- IaaS innebär att hyra exempelvis virtuella maskiner och själv sköta mer av operativsystemet. PaaS sköter mer av körmiljön, SaaS är en färdig tjänst och serverless låter leverantören hantera körning/skalning. Begreppen kan överlappa, som i serverless containrar.
-- Teamets jämförelse ställer Azure Container Apps mot Google Cloud Run och AWS ECS på Fargate: alla kan köra containrar utan att vi patchar värdarnas operativsystem, men nätverk, identitet, skalning och deploykonfiguration skiljer sig.
-- OCI-images gör appkoden lättare att flytta, men Azure-skript, identitet och deploy behöver ersättas. Staging med tillfälliga databaser är inte en produktionslösning; ett byte kostar också migreringsarbete, testning och eventuell driftstörning.
 
 ### Var det syns i mitt arbete
 
@@ -151,9 +140,6 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- Serverless Framework är ett deployverktyg, inte ett annat ord för Azure Functions. I serverless.yml beskriver service projektet, provider molninställningarna, functions funktionerna och events deras triggers. serverless deploy bygger upp eller uppdaterar tjänstens resurser.
-- En förklaring till verktygets genomslag är att funktioner, händelser och resurser kunde samlas i konfiguration i stället för många manuella steg. Aktuell v4-dokumentation avser AWS; i Utpost valde teamet Azure Functions Core Tools och Azure CLI. AWS SAM är ett annat alternativ.
-- Bildbearbetning i en separat funktion kan frigöra API:ets tråd för andra anrop, även om en uppladdning får mer nätverksväntan eller kallstart. Skilj därför uppladdningstid från hur responsivt resten av API:et är.
 
 ### Var det syns i mitt arbete
 
@@ -169,9 +155,6 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- OWASP Top 10 är ett underlag för att förstå viktiga riskkategorier, framtaget med sårbarhetsdata och bidrag från communityn. Utposts genomgång använder 2025 års lista; numreringen skiljer sig från äldre utgåvor.
-- A01 (bristande åtkomstkontroll): API:et måste kontrollera användare och behörighet vid varje skyddad operation; en routerguard räcker inte. A02 (felkonfiguration): öppet CORS och saknade säkerhetsheaders kräver separat konfiguration. CORS är inte en ersättning för autentisering.
-- A03 (risker i leveranskedjan): sårbara beroenden hanteras med granskning, uppdatering och skanning. Använd din PR med npm audit, Trivy och ZAP och förklara vad varje verktyg hittar samt vad det inte bevisar.
 
 ### Var det syns i mitt arbete
 
@@ -187,9 +170,6 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- Ett headless CMS ger redaktörer innehållsmodell, redigeringsgränssnitt och publiceringsflöde men låter en separat klient presentera innehållet. En egen databastabell ger inte automatiskt detta, medan ett traditionellt CMS ofta även ansvarar för presentationen.
-- I Utpost ligger Contentful bakom API:ets GraphQL-lager. Guider och notiser har en innehållsmodell, och rich text är strukturerade data som klienten renderar. Beskriv vilka fält din integration använder och hur en guide når vyn.
-- Publicerat innehåll och förhandsgranskning använder olika åtkomst till CMS:et. Cache sparar externa anrop, och en webhook med kontrollerad hemlighet tömmer cachen när innehåll ändras. Förklara varför utkast och preview-token inte ska exponeras för vanliga besökare.
 
 ### Var det syns i mitt arbete
 
@@ -205,9 +185,7 @@ Jag har också förstått varför vi har flera olika kontroller i projektet. Vis
 
 ### Vad jag förstått
 
-- CSR bygger vyn i webbläsaren, SSR renderar HTML på servern vid förfrågan och SSG bygger HTML i förväg. Teamet behöll Vue-SPA med CSR; förklara vad det innebär för första laddningen och för innehåll som ändras i CMS.
-- LCP mäter när det största synliga innehållselementet visas och CLS oväntade layoutförskjutningar. Tung JavaScript/datahämtning kan försena innehållet, och ett block som får sin höjd sent kan flytta resten av sidan.
-- Före/efter-mätning behövs för att koppla en ändring till en förbättring. Teamet dokumenterade gzip och reserverad höjd för notiser. Enstaka mätningar visar ett utfall under givna förhållanden, inte en garanti för alla användare.
+
 
 ### Var det syns i mitt arbete
 
@@ -227,9 +205,6 @@ Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull
 
 ### Vad jag förstått
 
-- Views håller ihop en sida, components innehåller återanvändbara gränssnittsdelar, stores delar tillstånd och lib samlar avgränsad logik. Förklara med exempel varför allt inte bör ligga direkt i en stor vy.
-- Ett gemensamt typkontrakt och en API-modul minskar dubbelarbete när flera vyer använder samma data. En ändring i API:ets dataform ska bli synlig där den används, samtidigt som backend fortfarande validerar indata.
-- Lazy routes använder dynamisk import så att en vy kan laddas när den behövs. Det gör kodgränser synliga i bygget och kan minska första nedladdningen; det betyder inte att varje komponent automatiskt får en egen fil.
 
 ### Var det syns i mitt arbete
 
@@ -244,10 +219,6 @@ Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull
 **Kursmål:** Fri post
 
 ### Vad jag förstått
-
-- Rådgivande AI-granskning kan lyfta frågor i en PR, men tester och mänsklig bedömning behövs för att avgöra om kommentaren stämmer.
-- Förklara varför AI-jobbet i din ändring är rådgivande och hur det skiljer sig från en obligatorisk kvalitetskontroll som kan blockera merge.
-- Välj ett faktiskt AI-förslag och kontrollera det mot kod eller testresultat. Beskriv om du accepterade eller avfärdade det och varför; hitta inte på en utvärdering som inte har gjorts.
 
 ### Var det syns i mitt arbete
 
