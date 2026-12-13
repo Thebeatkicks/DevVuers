@@ -1,31 +1,27 @@
-# Beslutsdokument: AI-granskningen i pipelinen
+# AI-granskning i Utpost
 
-*Ett av teamets beslutsdokument. Skrivs i M11. Högst en sida. Frågan är vilken ställning AI-granskningen har i er pipeline: ett förslag som en människa läser, eller en kontroll som kan stoppa en merge.*
-
-**Datum:** 08-12-1026
-**Beslut:** *(en eller två meningar: vad får AI-steget göra, och vad får det inte göra?)* Vi har valt att 
+13 december 2026
 
 ## Bakgrund
-*Vad granskas av en människa i ert team i dag, 
-och vad fångar pipelinen redan med tester, lint, typkontroll, säkerhetsskanning och prestandabudget? Två meningar.*
 
-Före merge till `main` kräver varje pull ruquest minst ett godkännande av en annan teammedlem, som granskar bland annat att lösningen gör rätt sak, att koden följer projektets struktur, att logiken och manuella flöden fungerar som tänkt samt att dokumentation uppdateras. Pipelinen i `.github/workflows/ci.yml` fångar redan stil-, typ-, bygg- och testfel via jobben Kvalitet, Bygg, Image och Integration (klienttester, API-konfigurationstester och integrationstester mot Postgres och MongoDB). Dessutom stoppar jobben Säkerhet och Prestanda sårbara beroenden, exponerade hemligheter, felkonfigurerade containrar, saknade säkerhetsheaders (ZAP) samt överskriden prestandabudget i Lighthouse (totalvikt, JavaScript-storlek och CLS).
+En annan teammedlem granskar om lösningen uppfyller kraven och fungerar i sitt sammanhang. [CI](../../.github/workflows/ci.yml) kontrollerar bland annat kodstil, typer, bygge, tester, säkerhet och prestandabudget.
 
-## Alternativ
-*Det ni valde och ett alternativ ni valde bort.*
+## Beslut
 
-| | Det vi valde | Det vi valde bort |
-|---|---|---|
-| Vad steget får göra (kommentera, stoppa en merge, ändra kod) | | |
-| Vad som händer när modellen har fel | | |
-| Vad som händer när tjänsten ligger nere eller nyckeln tar slut | | |
-| Vad det kostar oss (pengar, väntetid, uppmärksamhet) | | |
+[AI-jobbet](../../.github/workflows/ai-review.yml) får kommentera ändringar i klientens och API:ets källkod på interna PR:ar. Modellen får varken ändra kod eller avgöra om en PR får mergas. Kraven på mänskligt godkännande och grön CI gäller även om AI-tjänsten är nere eller nyckeln saknas.
 
 ## Motivering
-*Varför räcker valet för Utpost just nu? Använd er egen utvärdering i `docs/ai-in-pipeline.md`: hur ofta hade granskningen rätt?*
 
-## Vad som hade fått oss att byta
-*En eller två konkreta saker: en träffsäkerhet ni har mätt, en sorts fel den aldrig missar, en händelse.*
+I [utvärderingen](../ai-in-pipeline.md#utvärderingen) bedömde vi två av fyra punkter som träffar och två som oavgjorda. I #151 hittade modellen låg textkontrast och en risk med långa GPS-loggar. Vi ändrade färgerna men accepterade risken för våra nuvarande datamängder. I #152 behövde vi läsa routern och en store utanför diffen för att bedöma förslagen. Modellen missade dessutom GPS-risken vid senare körningar av #151.
+
+## Alternativ
+
+Vi valde bort att låta AI-fynd blockera merge. Då skulle en obekräftad varning eller ett tjänsteavbrott kunna försena även en korrekt rättning. Båda alternativen kostar API-anrop och granskningstid. Med rådgivande kommentarer kan vi fortsätta granska medan vi väntar på svaret.
 
 ## Konsekvenser
-*Vem läser kommentaren? Vad betyder valet för vad en mänsklig granskare måste göra själv?*
+
+PR-författaren besvarar fynd med en ändring eller en motivering. En annan granskare kontrollerar själv berörda flöden och behörigheter enligt [våra regler](../ai-in-pipeline.md#våra-regler).
+
+## Vad som hade fått oss att byta
+
+Vi omprövar en blockerande kontroll för en viss feltyp om modellen hittar alla tio kända exempel i ett testunderlag och inte ger något falsklarm på tio korrekta motexempel. Vi upprepar provet tre gånger för att mäta variationen mellan körningar.
