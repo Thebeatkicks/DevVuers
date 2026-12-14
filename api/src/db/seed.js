@@ -1,4 +1,5 @@
 import { pool } from './client.js';
+import { seedPasswords } from './seed-passwords.js';
 import { createTables } from './migrate.js';
 import { pathToFileURL } from 'node:url';
 import { hashPassword} from '../lib/password.js'
@@ -21,13 +22,17 @@ const bodyHtml = (title, region) => `
 <p><em>Senast granskad av redaktionen.</em></p>`.trim();
 
 export const seed = async () => {
+  // Validera före första databasskrivningen. Kör scrypt sekventiellt för att begränsa minnet.
+  const passwords = seedPasswords();
+  const editorHash = await hashPassword(passwords.editor);
+  const memberHash = await hashPassword(passwords.member);
+  const generatedHash = await hashPassword(passwords.generated);
   await createTables();
   await pool.query('truncate photos, tour_logs, tours, guides, users restart identity');
 
-  const passwordHash = await hashPassword('hemligt123');
-
   const userIds = [];
   for (let i = 0; i < 12; i++) {
+    const passwordHash = i === 0 ? editorHash : i === 1 ? memberHash : generatedHash;
     const name = `${pick(FIRST)} ${pick(LAST)}`;
     const email =
       i === 0 ? 'redaktor@utpost.se'
