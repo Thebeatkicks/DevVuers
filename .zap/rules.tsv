@@ -10,7 +10,7 @@
 10109	IGNORE	Appen är en SPA
 10015	IGNORE	Cache-Control hanteras per nginx-location
 10027	IGNORE	Kommentarer i byggda JavaScript-filer
-90004	IGNORE	COOP och COEP ligger utanför veckans uppgift
+90004	IGNORE	Låg risk enligt ZAP. Resurser och fönster granskade. Se KI-12 i docs/known-issues.md.
 10110	IGNORE	Granskade biblioteksanrop i Vue- och urql-bundlen
 10094	IGNORE	Base64-data i byggd bundle; kontrollera att det inte är en hemlighet
 90005	IGNORE	Gäller skannerns egna request-headers
