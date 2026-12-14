@@ -39,7 +39,7 @@ Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataf
 
 | # | Observation | Påverkan och återstående kontroll | Issue |
 |---|---|---|---|
-| KI-11 | [CSP](../client/security-headers.conf) tillåter inline-stilar. ZAP 10055 gav en varning. | Policyn tillåter fler stilar än vad [CMS-vyn](../client/src/components/RichText.vue) verkar behöva. Kontrollera om redaktionellt innehåll fortfarande kräver undantaget och motivera eller ta bort det. | [#155] |
+| KI-11 | ZAP 10055 varnade för att [CSP](../client/security-headers.conf) tillät inline-stilar. | Undantaget försvagade skyddet mot oönskad CSS. [RichText](../client/src/components/RichText.vue) använder HTML-element för formatering. [PR #167](https://github.com/Thebeatkicks/DevVuers/pull/167) tar bort undantaget. Lokalt visade Chrome simulerat CMS-innehåll utan CSP-fel och blockerade ett separat test med ett style-attribut. [ZAP på PR-grenen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159/job/151964744770) godkände regel 10055 och rapporterade noll varningar. Kontroll i staging återstår efter deploy. | [#155] |
 | KI-12 | ZAP 90004 rapporterade saknade eller ogiltiga COOP-, COEP- och CORP-headers. | Webbläsaren får svagare begränsningar för samspel mellan olika ursprung. Bedöm behovet för appens fönster och resurser. Att reglerna låg utanför M8 räcker inte som motivering. | [#155] |
 
 ## Underlag och slutkontroll
