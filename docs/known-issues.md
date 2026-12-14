@@ -67,6 +67,18 @@ Säkerhetsråden beskriver hur `glob` kan ge [hög processorbelastning](https://
 
 [API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Risken gäller främst utveckling och CI. I en separat kopia av projektets paketfiler lämnade `npm audit fix --package-lock-only --ignore-scripts` samtliga sju fynd kvar. Ompröva beslutet när kompatibla uppdateringar finns eller innan verktygen får behandla användarstyrda filmönster.
 
+## Granskning av ZAP-undantag
+
+[Säkerhetsjobbet på fbae089](https://github.com/Thebeatkicks/DevVuers/actions/runs/49388153397/job/152004740332) rapporterade 66 godkända regeltyper, 0 varningar, 0 blockerande fynd och 5 ignorerade regeltyper. [Regelfilen](../.zap/rules.tsv) innehåller åtta IGNORE-regler. Tabellen gäller de fem som gav träff i [körningens rapport](https://github.com/Thebeatkicks/DevVuers/actions/runs/49388153397).
+
+| Regel | Vad vi kontrollerade | Bedömning för v1.0 |
+|---|---|---|
+| 10049 | ZAP markerade startsidan, en CSS-fil, webbplatsikonen, `/robots.txt` och `/sitemap.xml`. | Träffarna gällde publika resurser. [Nginx](../client/nginx.conf.template) anger `no-store` för API och GraphQL. Granska igen om personlig information byggs in i sidans HTML. |
+| 10094 | I byggartefakten `dist` matchade ZAP en del av sökvägen `assets/GuideDetailView-BOTGI0DQ.js` i Vites fillista i `index-D8S1e20m.js`. | Den markerade texten är en filreferens. Nya träffar behöver bedömas separat. |
+| 10109 | ZAP identifierade en JavaScript-driven applikation. | Den automatiska skanningen kan missa vyer. Vi kompletterade med manuella flöden i staging som utloggad, medlem och redaktör. |
+| 90004 | Tre svarshuvuden för isolering mellan webbplatser saknas. | Se bedömningen och villkoren för omprövning under KI-12. |
+| 90005 | Rapporten avser saknade `Sec-Fetch-*` i skannerns anrop. | Dessa fält skickas av klienten. En ändring av appens svarshuvuden skulle inte lägga till dem i anropen. |
+
 ## Underlag och slutkontroll
 
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
