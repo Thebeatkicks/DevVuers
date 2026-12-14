@@ -18,7 +18,7 @@ På version `6920342` kunde vi logga in som redaktör med de lokala testuppgifte
 
 ## Kända brister som bedöms kunna följa med till v1.0
 
-Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataförlust och kända öppna sårbarheter. Säkerhetsfrågor som återstår att avgöra står separat nedan.
+Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataförlust och kända öppna sårbarheter. Samtliga rader i tabellen bedöms som icke-kritiska.
 
 | # | Brist | Var den syns | Påverkan | Varför den inte stoppar `v1.0` | Issue |
 |---|---|---|---|---|---|
@@ -32,22 +32,29 @@ Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataf
 | KI-08 | ”Ladda upp bild” sparar bara filnamn, mått och turkoppling. | [Filväljaren](../client/src/views/PhotoUpload.vue) och [bildfunktionen](../functions/src/image.js) | Användaren ser ett antal i turlistan men kan inte öppna fotona. | Enligt [M7 #103](https://github.com/Thebeatkicks/DevVuers/issues/103) stannar filen i webbläsaren. Funktionen bearbetar en platshållare. Två registreringar gav två databasrader och räknaren 2. | [#155] |
 | KI-09 | Testdata försvinner när staging skalar ned till noll och startar med tomma databaser. | [Hostingbeslut](decisions/hosting.md), [staging](../infra/azure/staging.yaml) och [uppstart](../api/src/boot.js) | Konton, turer och bildposter kan behöva återskapas mellan passen. | M12 tillåter det dokumenterade stagingvalet. Tillfällig lagring håller nere kostnaden. Undantaget gäller bara denna återställning. | [#155] |
 | KI-10 | Trivy-regeln DS-0002 är undantagen i hela repot för nginx. | [Undantag](../.trivyignore) och [klientimage](../client/Dockerfile) | En framtida ändring av processanvändare kan undgå just denna regel. | nginx använder begränsade arbetsprocesser enligt konfigurationens dokumentation. [CI](../.github/workflows/ci.yml) kontrollerar API:ets användar-ID separat. Den kontrollen passerade på M11. | [#155] |
+| KI-12 | Startsidan saknar COOP, COEP och CORP. | Öppna startsidan i staging och kontrollera dokumentets svarshuvuden i webbläsarens nätverksflik. Se [ZAP-rapporten](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159) och [regel 90004](../.zap/rules.tsv). | Webbläsaren har svagare skydd för hur fönster från olika ursprung samverkar och hur resurser bäddas in mellan webbplatser. | **Ej kritisk.** Vi accepterar den låga risken för v1.0 av skälen nedan. | [#155] |
 
-## Återstår att bedöma
+### KI-12 – Beslut om isolering mellan webbplatser
+
+Den 14 december 2026 saknade stagingens startsida samtliga tre svarshuvuden. ZAP bedömer [COOP](https://www.zaproxy.org/docs/alerts/90004-3/) (isolering av fönster), [COEP](https://www.zaproxy.org/docs/alerts/90004-2/) (inbäddning av externa resurser) och [CORP](https://www.zaproxy.org/docs/alerts/90004-1/) (andra webbplatsers användning av våra resurser) som låg risk i dessa fynd.
+
+Klienten hämtar sina byggda filer och anropar API och GraphQL via [samma ursprung](../client/nginx.conf.template). [API:t hämtar innehållet från Contentful](../api/src/cms/contentful.js). Inloggningen sker i samma fönster. Vi hittade ingen konkret sårbarhet kopplad till de saknade svarshuvudena i de granskade flödena. Därför behåller vi undantaget för regel 90004 inför v1.0. Ompröva beslutet inför produktionssättning eller om vi börjar bädda in externa resurser, låter andra webbplatser bädda in våra resurser eller inför inloggning i ett separat fönster.
+
+## Återstår att verifiera i staging
 
 [ZAP i M11](https://github.com/Thebeatkicks/DevVuers/actions/runs/49251002499/job/151520747731) granskade appen lokalt i CI. Resultatet var 65 godkända regeltyper, en varning, fem ignorerade regeltyper och inga blockerande fynd. [Regelfilen](../.zap/rules.tsv) anger vad som påverkar jobbet.
 
 | # | Observation | Påverkan och återstående kontroll | Issue |
 |---|---|---|---|
 | KI-11 | ZAP 10055 varnade för att [CSP](../client/security-headers.conf) tillät inline-stilar. | Undantaget försvagade skyddet mot oönskad CSS. [RichText](../client/src/components/RichText.vue) använder HTML-element för formatering. [PR #167](https://github.com/Thebeatkicks/DevVuers/pull/167) tar bort undantaget. Lokalt visade Chrome simulerat CMS-innehåll utan CSP-fel och blockerade ett separat test med ett style-attribut. [ZAP på PR-grenen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159/job/151964744770) godkände regel 10055 och rapporterade noll varningar. Kontroll i staging återstår efter deploy. | [#155] |
-| KI-12 | ZAP 90004 rapporterade saknade eller ogiltiga COOP-, COEP- och CORP-headers. | Webbläsaren får svagare begränsningar för samspel mellan olika ursprung. Bedöm behovet för appens fönster och resurser. Att reglerna låg utanför M8 räcker inte som motivering. | [#155] |
 
 ## Underlag och slutkontroll
 
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
 - För tur 188 visade Postgres två bildposter (244 och 245) efter två godkända försök. Båda anropen gav fyra variantsignaturer. API-tiderna var 1 280 ms respektive 195 ms. Kallstartsmarkeringen gällde bildfunktionen. Vi har inte tvingat fram en återställning av databaserna.
 - [ ] Stäm av användarsynliga restskulder med Sheyma mot [M0-inventeringen](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) och [#157](https://github.com/Thebeatkicks/DevVuers/issues/157).
-- [ ] Slutför KI-11 och KI-12. Granska den dokumenterade testbegränsningen för KI-13 innan #164 stängs.
+- [ ] Kontrollera CSP, notiser och en guide i staging efter deploy av [#167](https://github.com/Thebeatkicks/DevVuers/pull/167) för KI-11.
+- [ ] Granska den dokumenterade testbegränsningen för KI-13 innan [#164](https://github.com/Thebeatkicks/DevVuers/issues/164) stängs.
 - [ ] Kontrollera [driftsatt SHA](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/api/health) mot leveransversionen och gå igenom berörda flöden tillsammans.
 - [ ] Låt någon annan än författaren förklara varför exempelvis KI-05 kan följa med till v1.0. Anteckna granskare och datum.
 
