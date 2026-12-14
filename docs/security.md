@@ -115,3 +115,12 @@ Lokalt verifierades /, /api/health och en byggd JavaScript-fil under /assets/ me
 - Inline-stilar tillåts i CSP. Inline-skript tillåts inte.
 - Bilduppladdningen skickar metadata, inte bildens bytes, enligt M7:s avgränsning.
 - Om bildfunktionen misslyckas kan en sparad fotorad bli kvar trots att API:et svarar 502.
+
+## Demokonton i staging
+
+[KI-13 / #164](https://github.com/Thebeatkicks/DevVuers/issues/164) gäller åtkomsten till testdata. Själva omseedningen är ett separat [driftval](decisions/hosting.md).
+
+- Lokal utveckling, Compose och CI behåller sina testkonton. I staging får redaktören och demomedlemmen olika lösenord från Azure Container Apps. Övriga tio profiler får ett nytt slumpvärde vid seedning. Inga inloggningsuppgifter ska finnas i testbevis eller PR-kommentarer.
+- Vid nyetablering skapar `skapa-staging.sh` hemligheterna. Vid uppdatering av en befintlig app skapar deployjobbet de av följande hemligheter som saknas i Azure – `seed-editor-password`, `seed-member-password` och `jwt-secret-v2` med separata slumpvärden (32 slumpbyte per hemlighet, hexkodade). Deploy kopplar dem till API:t samtidigt som imagen byts. Ny signeringsnyckel gör tidigare sessioner ogiltiga.
+- En ny revision i denna stagingmiljö har tomma databaser utan volym. Seedning ändrar inte lösenorden i en redan fylld databas vid uppstart. Vid framtida rotation krävs en ny revision med tomma testdatabaser eller en separat lösenordsändring. Kör inte manuell seedning mot data som ska bevaras.
+- Efter deploy ska teamet kontrollera SHA, att tidigare testuppgifter och sessioner nekas, att båda demokontona får avsedd roll och att nyregistrerade medlemmar kan logga in. Dokumentera utfallet i #164 innan den stängs.
