@@ -6,7 +6,7 @@
 
 **KI-13 – Offentligt kända inloggningsuppgifter ger redaktörsbehörighet i staging.** Vi kunde logga in med det fördefinierade redaktörskontot. Rollen får enligt API:t ändra guider och radera andra användares turer. Vi har inte utfört någon sådan radering. Den som känner till testuppgifterna kan därmed påverka andra användares data. Vi bedömer detta som en kritisk behörighetsrisk. Undantaget för avsiktlig omseedning i KI-09 omfattar inte denna åtkomst.
 
-Behåll genererade testdata och lokal seedning. Hantera stagingkontonas åtkomst separat, byt exponerade inloggningsuppgifter och verifiera att de gamla inte längre fungerar. Egen issue, rättnings-PR och omtest återstår enligt [#155]. Se [seedningen](../api/src/db/seed.js), [guidebehörigheten](../api/src/routes/guides.ts) och [turbehörigheten](../api/src/routes/tours.js).
+Behåll genererade testdata och lokal seedning. Hantera stagingkontonas åtkomst separat, byt exponerade inloggningsuppgifter och verifiera att de gamla inte längre fungerar. Vi följer upp risken i [#164](https://github.com/Thebeatkicks/DevVuers/issues/164). [PR #165](https://github.com/Thebeatkicks/DevVuers/pull/165) separerar stagingkontonas lösenord från de lokala och byter signeringsnyckel. Efter granskning, merge och deploy återstår att verifiera att gamla inloggningsuppgifter och sessioner nekas och att demokontona får rätt roller i staging. Se [seedningen](../api/src/db/seed.js), [guidebehörigheten](../api/src/routes/guides.ts) och [turbehörigheten](../api/src/routes/tours.js).
 
 ## Kända brister som bedöms kunna följa med till v1.0
 
