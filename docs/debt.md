@@ -1,37 +1,41 @@
-## Skuld
+# Teknisk skuld
 
-Kvarvarande teknisk skuld och ett fåtal M6-poster som nyligen åtgärdats. Poster om den borttagna gamla klienten är rensade ur den aktuella inventeringen.
+Avstämning av den tekniska skulden från [inventeringen vid M0](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) (`git show M0:docs/debt.md`). Numreringen **1–12** nedan följer M0-originalet exakt för full spårbarhet. Skulder som tillkommit efter M0 redovisas i en egen sektion längre ned med koppling till sin tidigare numrering.
 
-1.  Vad: Lösenord hashas inte och lagras med plaintext, bcrypt är ett bättre alternativ
-    Var: api/routes/auth.js rad 12
-    Varför det är ett problem: Om databasen läcker eller komprometteras exponeras alla användares lösenord i klartext. Eftersom många användare återanvänder lösenord riskerar detta även konton på andra tjänster.
-    Allvar: Hög
-    
-2.  Vad: Registreringsfunktion saknas helt i UI
-    Var: Ingen sida eller komponent för registrering finns
-    Varför det är ett problem: Utan registreringsflöde kan inga nya användare onboardas, vilket gör applikationen oanvändbar för nya kunder utanför manuellt skapade testkonton.
-    Allvar: Hög/Medel
+**Statusförklaring:** `betald` (åtgärdad och verifierad), `delvis` (delvis åtgärdad, återstående arbete angivet), `kvar` (oåtgärdad).
 
-3.  Vad: Favicon saknas
-    Var: Saknas
-    Varför det är ett problem: Ingen funktionell påverkan, men ger ett oprofessionellt/ofärdigt intryck.
-    Allvar: Låg
+## Ursprungliga skulder vid M0 (1–12)
 
-4.  Vad: Deployment-instruktioner saknades.
-    Status: Åtgärdad i M6. README beskriver lokal körning och staging; pipeline- och hostingbeslut finns i `docs/pipeline.md` och `docs/decisions/hosting.md`.
+| # | Skuld (vid M0) | Allvar | Status | Tagg | Verifierat nuläge och bevis | Återstående arbete |
+|---|---|---|---|---|---|---|
+| 1 | Lösenord hashas inte och lagras i klartext (`api/routes/auth.js`) | Hög | `betald` | [M8](https://github.com/Thebeatkicks/DevVuers/tree/M8) | Lösenord hashas nu med saltad `scrypt` och verifieras med `timingSafeEqual` i [password.js](../api/src/lib/password.js) och [auth.js](../api/src/routes/auth.js) ([PR #119](https://github.com/Thebeatkicks/DevVuers/pull/119), [PR #120](https://github.com/Thebeatkicks/DevVuers/pull/120)). | – |
+| 2 | Registreringsfunktion saknas helt i UI | Hög/Medel | `delvis` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6), [M8](https://github.com/Thebeatkicks/DevVuers/tree/M8), [M11](https://github.com/Thebeatkicks/DevVuers/tree/M11) | Registreringsvyn skapades på `/register` i [RegisterView.vue](../client/src/views/RegisterView.vue) ([PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)), kopplades mot säkrad `POST /api/auth/register` ([PR #119](https://github.com/Thebeatkicks/DevVuers/pull/119), [PR #121](https://github.com/Thebeatkicks/DevVuers/pull/121)) och testades ([PR #152](https://github.com/Thebeatkicks/DevVuers/pull/152)), men varken [AppHeader.vue](../client/src/components/AppHeader.vue) eller [LoginView.vue](../client/src/views/LoginView.vue) länkar dit. | Lägg till en synlig länk till `/register` i navigeringen eller på inloggningssidan så nya användare kan nå registreringen utan att skriva adressen manuellt. |
+| 3 | Favicon saknas | Låg | `delvis` | [M1](https://github.com/Thebeatkicks/DevVuers/tree/M1) | [client/index.html](../client/index.html) länkar till [favicon.ico](../client/public/favicon.ico) sedan Vue-klienten skapades i M1, men filen är fortfarande Vue/Vite-mallens standardikon (och sidtiteln är `Vite App`). | Ersätt standardikonen i `client/public/favicon.ico` med en egen Utpost-favicon och uppdatera sidtiteln i `client/index.html`. |
+| 4 | Deployment-instruktioner saknas (`README.md` hänvisar till Markus) | Hög | `betald` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | Lokal körning, CI/CD-pipeline och Azure staging-deploy dokumenteras i [README.md](../README.md#i-molnet-m6), [pipeline.md](pipeline.md) och [hosting.md](decisions/hosting.md) ([PR #98](https://github.com/Thebeatkicks/DevVuers/pull/98)). | – |
+| 5 | `README.md` anger felaktigt startkommando (`npm start`) | Medel/Låg | `betald` | [M1](https://github.com/Thebeatkicks/DevVuers/tree/M1) (uppdaterad [M3](https://github.com/Thebeatkicks/DevVuers/tree/M3), [M4](https://github.com/Thebeatkicks/DevVuers/tree/M4), [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6)) | `npm start` ersattes med `npm run dev` redan i M1 och [README.md](../README.md#kommandon) har kompletterats med Compose- och workspace-kommandon ([PR #63](https://github.com/Thebeatkicks/DevVuers/pull/63), [PR #70](https://github.com/Thebeatkicks/DevVuers/pull/70), [PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)). | – |
+| 6 | Query-parametrar byggs manuellt istället för `URLSearchParams` (`web/src/pages/Guides.jsx`) | Medel | `betald` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | Gamla React-klienten `web/` är borttagen ([PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)); nya [GuidesView.vue](../client/src/views/GuidesView.vue) hämtar `/guides` och filtrerar lokalt i klienten utan manuella query-strängar. | – |
+| 7 | Compose-filen har databasuppgifter direkt i filen (`docker-compose.dev.yml`) | Hög | `delvis` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | `JWT_SECRET` och Contentful-variabler läses nu från `.env` ([PR #95](https://github.com/Thebeatkicks/DevVuers/pull/95)), men lokala databasvärden (`POSTGRES_*`, `MONGO_INITDB_*`, `DATABASE_URL`, `MONGO_URL`) finns fortfarande direkt i [compose.yaml](../compose.yaml) (det tidigare M6-påståendet om att detta var helt åtgärdat stämde inte). | Flytta kvarvarande lokala databasvärden i `compose.yaml` till `.env`-variabler eller dokumentera uttryckligen att lokala utvecklingsvärden accepteras direkt i Compose-filen. |
+| 8 | `Tours` har avvikande `useEffect`-struktur (`web/src/pages/tours.jsx`) | Låg | `betald` | [M5](https://github.com/Thebeatkicks/DevVuers/tree/M5), [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | Nya [ToursView.vue](../client/src/views/ToursView.vue) använder Vue Composition API och typad `useQuery` med urql/codegen ([PR #85](https://github.com/Thebeatkicks/DevVuers/pull/85) i M5) och gamla React-klienten `web/` togs bort i M6 ([PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)). | – |
+| 9 | Token sparas i `localStorage` (`web/src/pages/Login.jsx`) | Hög | `betald` | [M8](https://github.com/Thebeatkicks/DevVuers/tree/M8) | Token sparas inte längre i `localStorage`; access-token ligger endast i modulminnet i [token.ts](../client/src/lib/token.ts) med verifierande tester ([PR #119](https://github.com/Thebeatkicks/DevVuers/pull/119), [PR #121](https://github.com/Thebeatkicks/DevVuers/pull/121)). Omladdning loggar ut eftersom refresh-token i `httpOnly`-cookie medvetet lämnats utanför M8, se [security.md](security.md#kända-brister-medvetet-kvar). | – |
+| 10 | Hårdkodad `jwtSecret` i `api/config.js` | Hög | `betald` | [M2](https://github.com/Thebeatkicks/DevVuers/tree/M2), [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | [api/src/config.js](../api/src/config.js) kräver `JWT_SECRET` från miljön sedan M2 ([PR #43](https://github.com/Thebeatkicks/DevVuers/pull/43)) och staging skapar en slumpmässig hemlighet i Azure Container Apps secret sedan M6 ([staging.yaml](../infra/azure/staging.yaml), [PR #95](https://github.com/Thebeatkicks/DevVuers/pull/95)). Det historiska värdet återges inte här. | – |
+| 11 | Oanvänd död komponent `PrimaryButton.jsx` (`web/src/components/PrimaryButton.jsx`) | Låg | `betald` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6) | Komponenten och hela gamla React-klienten `web/` togs bort i M6 ([PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)). | – |
+| 12 | Inkonsekventa knappmönster och klasskomponent i `web/` | Medel | `delvis` | [M6](https://github.com/Thebeatkicks/DevVuers/tree/M6), [M11](https://github.com/Thebeatkicks/DevVuers/tree/M11) | Klasskomponenten och de gamla React-knapparna togs bort och [BaseButton.vue](../client/src/components/BaseButton.vue) infördes i M6 ([PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96)) samt förstärktes i M11 ([PR #152](https://github.com/Thebeatkicks/DevVuers/pull/152)), men [LoginView.vue](../client/src/views/LoginView.vue) använder fortfarande en vanlig `<button>`. | Byt ut `<button type="submit">` i `client/src/views/LoginView.vue` (rad 58) mot `BaseButton.vue` så alla knappar följer samma komponentmönster. |
 
-5.  Vad: README:s startinstruktioner var felaktiga.
-    Status: Åtgärdad. README anger att API-workspacet har eget startkommando och beskriver Compose-starten.
+## Senare tillkomna skulder (efter M0)
 
-6.  Vad: Compose-konfigurationen hade databasuppgifter direkt i filen.
-    Status: Åtgärdad i M6. Lokala inställningar läses från den gitignorerade `api/.env`; `.env.example` innehåller utvecklingsvärden.
+| ID (tidigare numrering) | Skuld | Allvar | Status | Tagg | Verifierat nuläge och bevis | Återstående arbete |
+|---|---|---|---|---|---|---|
+| **S1** *(tillagd i M3 som #13, omnumrerad till #8 i M6)* | N+1-databasfrågor i `/api/tours`: hämtar turer i 1 fråga och kör därefter separata frågor per tur mot `users`, `guides`, `photos` och `tour_logs` (lokalt uppmätt till i snitt 279 ms vid 200 turer). | Hög | `delvis` | [M5](https://github.com/Thebeatkicks/DevVuers/tree/M5) | GraphQL-API:et batchar nu relationer och MongoDB-loggar via DataLoader i [loaders.js](../api/src/graphql/loaders.js) ([PR #80](https://github.com/Thebeatkicks/DevVuers/pull/80), 139 → 4 frågor för 50 turer i [README.md](../README.md#dataloader)), men REST-listan `GET /api/tours` i [tours.js](../api/src/routes/tours.js) (rad 10–25) kör fortfarande fyra separata frågor per tur i en loop. | Ersätt loopen i `GET /api/tours` (`api/src/routes/tours.js`) med batchade frågor/joins, eller avveckla REST-listan om all turlistning sker via GraphQL. |
 
-7.  Vad: JWT-hemlighet låg tidigare hårdkodad i API-konfigurationen.
-    Status: Åtgärdad i M6. API-konfigurationen kräver `JWT_SECRET` från miljön. Azure-värdet skapas slumpmässigt vid staginguppsättning och lagras som Container Apps secret. Det historiska värdet återges inte här.
-    Var: `api/src/config.js`, `infra/azure/staging.yaml`
-    Allvar: Hög (historisk risk; värdet har roterats)
+## Översikt per milstolpetagg
 
-8.  Vad: Endpointen hämtar alla turer med 1 fråga och loopar sedan över varje tur. För varje tur körs separata frågor mot photos, tour_logs, users och guides.
-    Var: /api/tours, båda GET anropen på rad 7 och rad 29.
-    Varför det är ett problem: Antalet frågor växer linjärt med antalet turer (2 000 turer ≈ 7 450 frågor). Det ger långsammare svar, högre databasbelastning och sämre skalbarhet, speciellt när datan växer. Svarstiden är i snitt 279 ms (min 244, max 320), 5 mätningar, lokalt, 200 turer.
-    Allvar: Hög
+- **[M0](https://github.com/Thebeatkicks/DevVuers/tree/M0):** Ursprunglig skuldinventering (post 1–12).
+- **[M1](https://github.com/Thebeatkicks/DevVuers/tree/M1):** Betalde **#5** (rätt startkommando i `README.md`) och påbörjade **#3** (Vue-klient med standard-`favicon.ico`).
+- **[M2](https://github.com/Thebeatkicks/DevVuers/tree/M2):** Betalde **#10** i API-koden (`JWT_SECRET` krävs från miljövariabel).
+- **[M3](https://github.com/Thebeatkicks/DevVuers/tree/M3):** Dokumenterade **S1** (N+1-skulden, då som `#13`) och uppdaterade `README.md` (**#5**).
+- **[M4](https://github.com/Thebeatkicks/DevVuers/tree/M4):** Fortsatt uppdatering av `README.md` (**#5**).
+- **[M5](https://github.com/Thebeatkicks/DevVuers/tree/M5):** Delvis betalade **S1** (DataLoader i GraphQL) och byggde nya `ToursView.vue` med urql/codegen (**#8**).
+- **[M6](https://github.com/Thebeatkicks/DevVuers/tree/M6):** Betalde **#4** (deploy-dokumentation), **#6**, **#8**, **#11** (borttagning av gamla React-klienten `web/`) samt kompletterade **#10** med Azure secret. Påbörjade **#2** (`RegisterView.vue`), **#7** (`.env` för hemligheter i Compose) och **#12** (`BaseButton.vue`).
+- **[M8](https://github.com/Thebeatkicks/DevVuers/tree/M8):** Betalde **#1** (`scrypt`-hashning av lösenord) och **#9** (token i minnet istället för `localStorage`) samt kopplade **#2** till säkrad registrering.
+- **[M11](https://github.com/Thebeatkicks/DevVuers/tree/M11):** Förbättrade och testade **#2** (`RegisterView.vue`) och **#12** (`BaseButton.vue`).
+- *Milstolparna M7, M9 och M10 fokuserade på nya funktioner (bildfunktion, CMS, prestanda) och stängde inga av M0-skulderna.*
