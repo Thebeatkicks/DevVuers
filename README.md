@@ -245,7 +245,7 @@ Inga riktiga hemligheter, nycklar eller lösenord får committas till repot elle
 | Plats | Hemligheter / konfiguration | Användning |
 |---|---|---|
 | **Lokalt (utvecklarens dator)** | Gitignorerade `.env`, `api/.env` och (vid lokal funktionskörning) `functions/local.settings.json` | Lokal start, tester och eventuella lokala CMS-skript (`npm run cms:setup` / `cms:migrate`). |
-| **Azure Container Apps (`utpost-staging` secrets)** | `jwt-secret`, `db-password`, `database-url`, `mongo-url`, `image-function-key`, `contentful-delivery-token`, `contentful-preview-token`, `cms-webhook-secret` | Injiceras som `secretRef` i containrarna. Sätts via `infra/azure/skapa-staging.sh`, `skapa-funktion.sh` och `cms-till-staging.sh`. |
+| **Azure Container Apps (`utpost-staging` secrets)** | `jwt-secret-v2`, `db-password`, `database-url`, `mongo-url`, `seed-editor-password`, `seed-member-password`, `image-function-key`, `contentful-delivery-token`, `contentful-preview-token`, `cms-webhook-secret` | Injiceras som `secretRef` i containrarna. Sätts via `infra/azure/skapa-staging.sh`, `skapa-funktion.sh` och `cms-till-staging.sh`. |
 | **Azure Functions (Function App)** | Funktionsnyckeln (`functionKeys.default`, skickas i headern `x-functions-key`) | Skyddar `/api/process-image` (`authLevel: 'function'`). Hanteras av Azure Functions. |
 | **Contentful** | Delivery-token, Preview-token, personlig Management-token samt webhook-hemlighet (`X-Utpost-Webhook-Secret` som Secret header) | Redaktionellt innehåll och cache-tömning via webhook. Management-token används bara lokalt och skickas aldrig till molnet. |
 | **GitHub Environment `azure-staging`** | Sju icke-hemliga variabler (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AZURE_RG`, `AZURE_APP`, `AZURE_URL`, `AZURE_FUNCTION_APP`) | OIDC-inloggning (`id-token: write`) och deploymål. Inga långlivade Azure-nycklar lagras i GitHub. |
@@ -254,14 +254,16 @@ Inga riktiga hemligheter, nycklar eller lösenord får committas till repot elle
 ### Hur en behörig utvecklare får tillgång
 
 - **Lokal start utan molnnycklar:** Kopiera `.env.example` till `.env` och `api/.env`. Inga produktions- eller staginghemligheter krävs för att köra appen lokalt.
-- **Azure (staging, Container App-secrets och Azure Functions):** Prenumerationsägaren (Owner för resursgruppen `utpost-henrik-martini-rg`, se [serverlessbeslutet](docs/decisions/serverless.md)) tilldelar utvecklaren rollen `Contributor` i Azure IAM/RBAC. Med `az login` kan utvecklaren därefter hantera resurser och läsa eller rotera secrets direkt via Azure CLI (`az containerapp secret show` / `az functionapp keys list`) utan att värden skickas i chatt eller filer.
+- **Azure (staging, Container App-secrets och Azure Functions):** Prenumerationsägaren (Owner för resursgruppen `utpost-henrik-martini-rg`, se [serverlessbeslutet](docs/decisions/serverless.md)) tilldelar utvecklaren rollen `Contributor` i Azure IAM/RBAC. Behöriga teammedlemmar kan därefter hämta staginghemligheter (inklusive demolösenorden `seed-editor-password` och `seed-member-password`) i Azure Portal under **utpost-staging → Hemligheter** eller via Azure CLI (`az login` följt av `az containerapp secret show` / `az functionapp keys list`) utan att värden skickas i chatt eller filer.
 - **Contentful:** Space-administratören bjuder in utvecklaren till projektets Contentful-space. Därifrån hämtar utvecklaren Space ID samt Delivery-/Preview-token (och skapar vid behov en egen personlig Management-token) till sin lokala, gitignorerade `.env`.
 - **GitHub (miljövariabler och secrets):** Repo-ägaren ger utvecklaren nödvändig repo-behörighet. Befintliga GitHub Secrets går aldrig att läsa tillbaka utan kan endast skrivas över/roteras av behörig administratör.
 - **Vid misstänkt läcka:** Rotera hemligheten i respektive plattform (Azure/Contentful/Anthropic) omedelbart — historiska commits skrivs inte om.
 
-*(M6-notering: historiken för `api/src/config.js` visar att en tidigare hårdkodad JWT-nyckel fanns från `da7a125` (17 september 2026) och togs bort i `2f223b6` (8 oktober 2026). Den roterade stagingnyckeln ligger i Azure Container Apps secret `jwt-secret`.)*
+*(M6/KI-13-notering: historiken för `api/src/config.js` visar att en tidigare hårdkodad JWT-nyckel fanns från `da7a125` (17 september 2026) och togs bort i `2f223b6` (8 oktober 2026). Efter deploy av KI-13 ligger den roterade stagingnyckeln i Azure Container Apps secret `jwt-secret-v2`, och stagingkontonas separata lösenord ligger i `seed-editor-password` och `seed-member-password`.)*
 
 ## I molnet (M6)
+
+Behöriga teammedlemmar hämtar respektive demolösenord i Azure Portal under **utpost-staging → Hemligheter**. Kontakta appens administratör om åtkomst saknas. Lokal seedning och CI behöver inga Azure-värden. Se [rotation och omtest](docs/security.md#demokonton-i-staging).
 
 **Staging:** [öppna Utpost](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/). Azure Container App `utpost-staging` körs i `swedencentral`, resursgruppen `utpost-henrik-martini-rg`, med fyra containrar: nginx-klient, API, Postgres och MongoDB. Endast nginx har publik HTTPS-ingress. Staging skalar till noll och databaserna har ingen beständig volym; en tom databas seedas vid start.
 

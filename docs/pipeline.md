@@ -110,7 +110,7 @@ Undantag dokumenteras med motivering i `.trivyignore` och `.zap/rules.tsv`. Heml
 
 DS-0002 ignoreras för nginx-klienten eftersom dess masterprocess startar som root och arbetsprocesserna kör som nginx. Regel-id:t gäller globalt i `.trivyignore`, så API:ets användare verifieras separat i CI. API-imagen har `USER node` och npm tas bort efter installation eftersom appen startas med `node`.
 
-ZAP:s regler 10020, 10021, 10036 och 10038 är FAIL: saknat clickjacking-skydd, saknad nosniff-header, synlig serverversion och saknad CSP. `cmd_options: '-a -I'` gör att WARN inte ger felkod, medan FAIL fortfarande stoppar jobbet. Inline-stilar i CSP är ett medvetet WARN; inline-skript tillåts inte.
+ZAP:s regler 10020, 10021, 10036 och 10038 är FAIL: saknat clickjacking-skydd, saknad nosniff-header, synlig serverversion och saknad CSP. `cmd_options: '-a -I'` gör att WARN inte ger felkod, medan FAIL fortfarande stoppar jobbet. ZAP-regel 10055 ligger kvar på WARN. Om den varnar för inline-stilar igen, kontrollera den levererade CSP-headern mot [nginx-konfigurationen](../client/security-headers.conf).
 
 ### Verifiering och tid
 
