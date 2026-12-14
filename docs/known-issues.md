@@ -34,6 +34,7 @@ Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataf
 | KI-10 | Trivy-regeln DS-0002 är undantagen i hela repot för nginx. | [Undantag](../.trivyignore) och [klientimage](../client/Dockerfile) | En framtida ändring av processanvändare kan undgå just denna regel. | nginx använder begränsade arbetsprocesser enligt konfigurationens dokumentation. [CI](../.github/workflows/ci.yml) kontrollerar API:ets användar-ID separat. Den kontrollen passerade på M11. | [#155] |
 | KI-12 | Startsidan saknar COOP, COEP och CORP. | Öppna startsidan i staging och kontrollera dokumentets svarshuvuden i webbläsarens nätverksflik. Se [ZAP-rapporten](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159) och [regel 90004](../.zap/rules.tsv). | Webbläsaren har svagare skydd för hur fönster från olika ursprung samverkar och hur resurser bäddas in mellan webbplatser. | **Ej kritisk.** Vi accepterar den låga risken för v1.0 av skälen nedan. | [#155] |
 | KI-14 | Datumet i notisen om Storforsbron saknar synlig fetstil. | Inspektera ”30 november” på startsidan. Elementet `<strong>` har beräknad `font-weight: 400`. | Läsare kan missa att redaktionen betonat datumet. | Datumet går att läsa och HTML-markeringen finns kvar. Den [globala regeln](https://github.com/Thebeatkicks/DevVuers/blob/6920342/client/src/assets/base.css#L53-L59) satte redan före KI-11 normal teckenvikt på alla element. Vi bedömer detta som en befintlig, icke-kritisk visuell brist. | [#155] |
+| KI-15 | Sju utvecklingspaket har medelhöga audit-fynd via `glob` och `minimatch`. | Kör `npm audit` och `npm audit --omit=dev` i repots rot på [fbae089](https://github.com/Thebeatkicks/DevVuers/commit/fbae089). | Vissa filmönster kan belasta utvecklingsmiljön och CI eller ge fel filurval. | Produktionsauditen gav noll fynd. Vi hittade inget flöde där en besökare styr filmönstren. Vi accepterar den kvarvarande risken inför v1.0 enligt bedömningen nedan. | [#155] |
 
 ### KI-12 – Beslut om isolering mellan webbplatser
 
@@ -53,11 +54,18 @@ Klienten hämtar sina byggda filer och anropar API och GraphQL via [samma urspru
 
 Vid en ny kontroll efter [deploy av fbae089](https://github.com/Thebeatkicks/DevVuers/actions/runs/49388153397) matchade `/api/health` senaste main och både Postgres och MongoDB svarade med `ok: true`. Startsidan skickade fortfarande `style-src 'self'`.
 
-## Beroendegranskning inför M12
+## KI-15 – Bedömning av utvecklingsberoenden
 
 Klientens och API:ets tester använder Vitest lokalt och i CI. Vitest 3.2.7 drog in Tinypool 1.1.1. I [PR #168](https://github.com/Thebeatkicks/DevVuers/pull/168) uppdaterades båda till Vitest 4.1.12 och Tinypool försvann ur beroendeträdet. På [6a8a81f](https://github.com/Thebeatkicks/DevVuers/commit/6a8a81ff023898f72d541c7147e4265529f56798) passerade 39 klienttester och 46 API-tester både lokalt och i [CI](https://github.com/Thebeatkicks/DevVuers/actions/runs/49386376780).
 
-Den 14 december 2026 gick `npm audit` från två kritiska och åtta medelhöga fynd före uppdateringen till sju medelhöga på PR-grenen. `npm audit --omit=dev` gav noll fynd på båda. De återstående fynden berör verktyg för tester och kodgenerering. [API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Följ upp riskerna för utveckling och CI separat och kontrollera resultatet på leveransversionen.
+Den 14 december 2026 rapporterade `npm audit` två kritiska och åtta medelhöga fynd före uppdateringen. På [fbae089](https://github.com/Thebeatkicks/DevVuers/blob/fbae089/package-lock.json) återstod sju medelhöga fynd. Fem av de sju paketen rapporteras på grund av sina beroenden. `npm audit --omit=dev` gav noll fynd både före och efter uppdateringen.
+
+- **Kodgenerering.** Vid typkontrollen använder `@graphql-codegen/cli` paketet `graphql-config`, som i sin tur använder `minimatch`. [Konfigurationen](../client/codegen.ts) anger fasta sökmönster för Vue- och TypeScript-filer.
+- **Klienttester.** Vue Testing Library använder `@vue/test-utils`. Via `js-beautify` följer `glob` och `editorconfig` med. Båda beror på `minimatch`. Vi hittade ingen direkt användning av formateringsverktygets kommandoradsgränssnitt i projektets tester.
+
+Säkerhetsråden beskriver hur `glob` kan ge [hög processorbelastning](https://github.com/advisories/GHSA-qxr8-q827-836c) eller [missa undantagna filer](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g). För `minimatch` gäller fynden [resursförbrukning](https://github.com/advisories/GHSA-g3hv-75wg-m249) och [felaktig mönstermatchning](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+
+[API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Risken gäller främst utveckling och CI. I en separat kopia av projektets paketfiler lämnade `npm audit fix --package-lock-only --ignore-scripts` samtliga sju fynd kvar. Ompröva beslutet när kompatibla uppdateringar finns eller innan verktygen får behandla användarstyrda filmönster.
 
 ## Underlag och slutkontroll
 
