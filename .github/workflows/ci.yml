@@ -273,12 +273,28 @@ jobs:
           API_IMAGE="ghcr.io/${REPO_LC}-api:sha-${SHORT_SHA}"
           CLIENT_IMAGE="ghcr.io/${REPO_LC}-client:sha-${SHORT_SHA}"
 
+          # Första deployen till en befintlig app. Behåll redan skapade hemligheter.
+          existing="$(az containerapp show -n "$AZURE_APP" -g "$AZURE_RG" --query 'properties.configuration.secrets[].name' -o tsv)"
+          missing=()
+          for key in seed-editor-password seed-member-password jwt-secret-v2; do
+            if ! grep -Fxq "$key" <<< "$existing"; then
+              value="$(openssl rand -hex 32)"
+              echo "::add-mask::$value"
+              missing+=("$key=$value")
+            fi
+          done
+          if (( ${#missing[@]} )); then
+            az containerapp secret set -n "$AZURE_APP" -g "$AZURE_RG" --secrets "${missing[@]}" --output none
+          fi
+          unset value missing
+
           echo "Uppdaterar API till ${API_IMAGE}"
           az containerapp update \
             --name "$AZURE_APP" \
             --resource-group "$AZURE_RG" \
             --container-name api \
             --image "$API_IMAGE" \
+            --set-env-vars UTPOST_ENV=staging SEED_EDITOR_PASSWORD=secretref:seed-editor-password SEED_MEMBER_PASSWORD=secretref:seed-member-password JWT_SECRET=secretref:jwt-secret-v2 \
             --revision-suffix "sha-${SHORT_SHA}-api" \
             --output none
 

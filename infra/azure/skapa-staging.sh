@@ -20,7 +20,7 @@ OWNER_LC="$(echo "${REPO}" | tr '[:upper:]' '[:lower:]')"
 IMAGE_API="ghcr.io/${OWNER_LC}-api:sha-${SHA:0:7}"
 IMAGE_CLIENT="ghcr.io/${OWNER_LC}-client:sha-${SHA:0:7}"
 
-# Hemligheterna skapas här och hamnar BARA i Azure (secrets). Skriv aldrig in dem i en fil.
+# Separata hemligheter för varje konto och för signering.
 JWT_SECRET="$(openssl rand -hex 32)"
 DB_PASSWORD="$(openssl rand -hex 16)"
 
@@ -37,9 +37,12 @@ ENV_ID="$(az containerapp env show --name "${ENV_NAME}" --resource-group "${RG}"
 
 echo "→ appen ${APP} ur infra/azure/staging.yaml (api ${IMAGE_API}, client ${IMAGE_CLIENT})"
 TMP="$(mktemp)"
+trap 'rm -f "${TMP}"' EXIT
 sed -e "s|__LOCATION__|${LOC}|g" -e "s|__APP__|${APP}|g" -e "s|__RG__|${RG}|g" -e "s|__ENV_ID__|${ENV_ID}|g" \
     -e "s|__IMAGE_API__|${IMAGE_API}|g" -e "s|__IMAGE_CLIENT__|${IMAGE_CLIENT}|g" \
     -e "s|__JWT_SECRET__|${JWT_SECRET}|g" -e "s|__DB_PASSWORD__|${DB_PASSWORD}|g" \
+    -e "s|__SEED_EDITOR_PASSWORD__|$(openssl rand -hex 32)|g" \
+    -e "s|__SEED_MEMBER_PASSWORD__|$(openssl rand -hex 32)|g" \
     "$(dirname "$0")/staging.yaml" > "${TMP}"
 az containerapp create --resource-group "${RG}" --name "${APP}" --yaml "${TMP}" --output none
 rm -f "${TMP}"
