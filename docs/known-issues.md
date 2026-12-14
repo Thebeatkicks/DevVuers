@@ -41,26 +41,30 @@ Den 14 december 2026 saknade stagingens startsida samtliga tre svarshuvuden. ZAP
 
 Klienten hämtar sina byggda filer och anropar API och GraphQL via [samma ursprung](../client/nginx.conf.template). [API:t hämtar innehållet från Contentful](../api/src/cms/contentful.js). Inloggningen sker i samma fönster. Vi hittade ingen konkret sårbarhet kopplad till de saknade svarshuvudena i de granskade flödena. Därför behåller vi undantaget för regel 90004 inför v1.0. Ompröva beslutet inför produktionssättning eller om vi börjar bädda in externa resurser, låter andra webbplatser bädda in våra resurser eller inför inloggning i ett separat fönster.
 
-## Återstår att verifiera i staging
+## KI-11 – Åtgärdad och verifierad i staging
 
-[ZAP i M11](https://github.com/Thebeatkicks/DevVuers/actions/runs/49251002499/job/151520747731) granskade appen lokalt i CI. Resultatet var 65 godkända regeltyper, en varning, fem ignorerade regeltyper och inga blockerande fynd. [Regelfilen](../.zap/rules.tsv) anger vad som påverkar jobbet.
+[ZAP i M11](https://github.com/Thebeatkicks/DevVuers/actions/runs/49251002499/job/151520747731) varnade för att [CSP](../client/security-headers.conf) tillät inline-stilar. Det försvagade skyddet mot oönskad CSS. [RichText](../client/src/components/RichText.vue) använder HTML-element för formatering. [PR #167](https://github.com/Thebeatkicks/DevVuers/pull/167) tog bort undantaget utan att ändra [ZAP-regelns nivå](../.zap/rules.tsv). Lokalt blockerade Chrome ett avsiktligt test med ett style-attribut. [ZAP på PR-grenen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159/job/151964744770) godkände regel 10055 och rapporterade noll varningar.
 
-| # | Observation | Påverkan och återstående kontroll | Issue |
-|---|---|---|---|
-| KI-11 | ZAP 10055 varnade för att [CSP](../client/security-headers.conf) tillät inline-stilar. | Undantaget försvagade skyddet mot oönskad CSS. [RichText](../client/src/components/RichText.vue) använder HTML-element för formatering. [PR #167](https://github.com/Thebeatkicks/DevVuers/pull/167) tog bort undantaget. Lokalt visade Chrome simulerat CMS-innehåll utan CSP-fel och blockerade ett separat test med ett style-attribut. [ZAP på PR-grenen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159/job/151964744770) godkände regel 10055 och rapporterade noll varningar. Efter [deploy av aae83a7](https://github.com/Thebeatkicks/DevVuers/actions/runs/49385015636) skickade startsidan `style-src 'self'`. Båda notiserna, färgmarkeringarna och populära guider visades. Se KI-14 om datumets fetstil. Kontroll av webbläsarkonsolen och en guide återstår. | [#155] |
+**Omtest i staging den 14 december 2026.** Efter [deploy av aae83a7](https://github.com/Thebeatkicks/DevVuers/actions/runs/49385015636) skickade startsidan `style-src 'self'`. Henrik kontrollerade följande för [#155] med webbläsarkonsolen öppen.
+
+- Efter hård omladdning visades båda notiserna med sina färgmarkeringar samt populära guider. Den befintliga avvikelsen i datumets fetstil följs separat i KI-14.
+- Guidekorten behöll sin layout. Sökningen fungerade och en detaljsida visade titel, landskap, svårighetsgrad och längd.
+- Konsolen förblev tom på startsidan och under hela guideflödet. Inga CSP-fel observerades.
+
+Vid en ny kontroll efter [deploy av fbae089](https://github.com/Thebeatkicks/DevVuers/actions/runs/49388153397) matchade `/api/health` senaste main och både Postgres och MongoDB svarade med `ok: true`. Startsidan skickade fortfarande `style-src 'self'`.
 
 ## Beroendegranskning inför M12
 
-Klientens och API:ets tester använder Vitest lokalt och i CI. Vitest 3.2.7 drog in Tinypool 1.1.1. I [PR #168](https://github.com/Thebeatkicks/DevVuers/pull/168) uppdateras båda till Vitest 4.1.12 och Tinypool försvinner ur beroendeträdet. På [6a8a81f](https://github.com/Thebeatkicks/DevVuers/commit/6a8a81ff023898f72d541c7147e4265529f56798) passerade 39 klienttester och 46 API-tester både lokalt och i [CI](https://github.com/Thebeatkicks/DevVuers/actions/runs/49386376780).
+Klientens och API:ets tester använder Vitest lokalt och i CI. Vitest 3.2.7 drog in Tinypool 1.1.1. I [PR #168](https://github.com/Thebeatkicks/DevVuers/pull/168) uppdaterades båda till Vitest 4.1.12 och Tinypool försvann ur beroendeträdet. På [6a8a81f](https://github.com/Thebeatkicks/DevVuers/commit/6a8a81ff023898f72d541c7147e4265529f56798) passerade 39 klienttester och 46 API-tester både lokalt och i [CI](https://github.com/Thebeatkicks/DevVuers/actions/runs/49386376780).
 
-Den 14 december 2026 gick `npm audit` från två kritiska och åtta medelhöga fynd på main till sju medelhöga på PR-grenen. `npm audit --omit=dev` gav noll fynd på båda. De återstående fynden berör verktyg för tester och kodgenerering. [API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Följ upp riskerna för utveckling och CI separat och kontrollera resultatet på leveransversionen.
+Den 14 december 2026 gick `npm audit` från två kritiska och åtta medelhöga fynd före uppdateringen till sju medelhöga på PR-grenen. `npm audit --omit=dev` gav noll fynd på båda. De återstående fynden berör verktyg för tester och kodgenerering. [API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Följ upp riskerna för utveckling och CI separat och kontrollera resultatet på leveransversionen.
 
 ## Underlag och slutkontroll
 
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
 - För tur 188 visade Postgres två bildposter (244 och 245) efter två godkända försök. Båda anropen gav fyra variantsignaturer. API-tiderna var 1 280 ms respektive 195 ms. Kallstartsmarkeringen gällde bildfunktionen. Vi har inte tvingat fram en återställning av databaserna.
 - [ ] Stäm av användarsynliga restskulder med Sheyma mot [M0-inventeringen](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) och [#157](https://github.com/Thebeatkicks/DevVuers/issues/157).
-- [ ] Kontrollera webbläsarkonsolen på startsidan och öppna en guide i staging efter deploy av [#167](https://github.com/Thebeatkicks/DevVuers/pull/167) för KI-11.
+- [x] KI-11 verifierad på startsidan och i guideflödet efter [#167](https://github.com/Thebeatkicks/DevVuers/pull/167).
 - [ ] Granska den dokumenterade testbegränsningen för KI-13 innan [#164](https://github.com/Thebeatkicks/DevVuers/issues/164) stängs.
 - [ ] Kontrollera [driftsatt SHA](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/api/health) mot leveransversionen och gå igenom berörda flöden tillsammans.
 - [ ] Låt någon annan än författaren förklara varför exempelvis KI-05 kan följa med till v1.0. Anteckna granskare och datum.
