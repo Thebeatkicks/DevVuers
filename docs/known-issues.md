@@ -48,6 +48,12 @@ Klienten hämtar sina byggda filer och anropar API och GraphQL via [samma urspru
 |---|---|---|---|
 | KI-11 | ZAP 10055 varnade för att [CSP](../client/security-headers.conf) tillät inline-stilar. | Undantaget försvagade skyddet mot oönskad CSS. [RichText](../client/src/components/RichText.vue) använder HTML-element för formatering. [PR #167](https://github.com/Thebeatkicks/DevVuers/pull/167) tar bort undantaget. Lokalt visade Chrome simulerat CMS-innehåll utan CSP-fel och blockerade ett separat test med ett style-attribut. [ZAP på PR-grenen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159/job/151964744770) godkände regel 10055 och rapporterade noll varningar. Kontroll i staging återstår efter deploy. | [#155] |
 
+## Beroendegranskning inför M12
+
+Klientens och API:ets tester använder Vitest lokalt och i CI. Vitest 3.2.7 drog in Tinypool 1.1.1. I [PR #168](https://github.com/Thebeatkicks/DevVuers/pull/168) uppdateras båda till Vitest 4.1.12 och Tinypool försvinner ur beroendeträdet. På [6a8a81f](https://github.com/Thebeatkicks/DevVuers/commit/6a8a81ff023898f72d541c7147e4265529f56798) passerade 39 klienttester och 46 API-tester både lokalt och i [CI](https://github.com/Thebeatkicks/DevVuers/actions/runs/49386376780).
+
+Den 14 december 2026 gick `npm audit` från två kritiska och åtta medelhöga fynd på main till sju medelhöga på PR-grenen. `npm audit --omit=dev` gav noll fynd på båda. De återstående fynden berör verktyg för tester och kodgenerering. [API-imagen](../api/Dockerfile) utelämnar utvecklingsberoenden och [klienten](../client/Dockerfile) levererar byggda filer. Följ upp riskerna för utveckling och CI separat och kontrollera resultatet på leveransversionen.
+
 ## Underlag och slutkontroll
 
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
