@@ -2,11 +2,19 @@
 
 **Granskningsutkast 14 december 2026 inför M12 den 15 december.** Henrik testade [Utpost i staging](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/) som utloggad, medlem och redaktör på [6920342](https://github.com/Thebeatkicks/DevVuers/commit/6920342). [Ändringarna fram till M11](https://github.com/Thebeatkicks/DevVuers/compare/6920342...1763526) gäller bara AI-dokumentationen. Slutkontrollen på M12 återstår.
 
-## Måste hanteras före M12
+## Kritisk brist åtgärdad före M12
 
-**KI-13 – Offentligt kända inloggningsuppgifter ger redaktörsbehörighet i staging.** Vi kunde logga in med det fördefinierade redaktörskontot. Rollen får enligt API:t ändra guider och radera andra användares turer. Vi har inte utfört någon sådan radering. Den som känner till testuppgifterna kan därmed påverka andra användares data. Vi bedömer detta som en kritisk behörighetsrisk. Undantaget för avsiktlig omseedning i KI-09 omfattar inte denna åtkomst.
+### KI-13 – Offentligt kända testuppgifter gav redaktörsbehörighet i staging
 
-Behåll genererade testdata och lokal seedning. Hantera stagingkontonas åtkomst separat, byt exponerade inloggningsuppgifter och verifiera att de gamla inte längre fungerar. Vi följer upp risken i [#164](https://github.com/Thebeatkicks/DevVuers/issues/164). [PR #165](https://github.com/Thebeatkicks/DevVuers/pull/165) separerar stagingkontonas lösenord från de lokala och byter signeringsnyckel. Efter granskning, merge och deploy återstår att verifiera att gamla inloggningsuppgifter och sessioner nekas och att demokontona får rätt roller i staging. Se [seedningen](../api/src/db/seed.js), [guidebehörigheten](../api/src/routes/guides.ts) och [turbehörigheten](../api/src/routes/tours.js).
+På version `6920342` kunde vi logga in som redaktör med de lokala testuppgifterna. Rollen får [ändra guider](../api/src/routes/guides.ts) och [radera andras turer](../api/src/routes/tours.js). Vi bedömde risken som kritisk eftersom obehöriga kunde påverka andras data. Vi raderade ingen tur. Undantaget för omseedning i KI-09 omfattar inte denna åtkomst.
+
+[PR #165](https://github.com/Thebeatkicks/DevVuers/pull/165) behöll lokal seedning och separerade stagingkontonas lösenord. [Deployen](https://github.com/Thebeatkicks/DevVuers/actions/runs/49349747003) lyckades och `/api/health` bekräftade [3846a8f](https://github.com/Thebeatkicks/DevVuers/commit/3846a8f).
+
+**Manuellt omtest i staging den 14 december 2026.** Henrik fick avslag med det gamla lösenordet för både redaktör och medlem. Båda kunde logga in med sina nya lösenord. Redaktören kunde aktivera förhandsgranskning av utkast utan synligt fel. Kryssrutan saknades för medlemmen och för ett nyregistrerat konto. Registrering, automatisk inloggning, utloggning och ny inloggning fungerade.
+
+**Kontroll av nyckelbytet.** Azure visade att API:t på revision `utpost-staging--sha-3846a8f` använde `jwt-secret-v2` för `JWT_SECRET`, enligt [deployjobbet](https://github.com/Thebeatkicks/DevVuers/blob/3846a8f/.github/workflows/ci.yml#L276-L299). [REST](../api/src/lib/auth.js) och [GraphQL](../api/src/graphql/server.js) verifierar token med den aktuella nyckeln. I ett lokalt test med två tillfälliga nycklar och simulerat CMS-svar godkändes en redaktörstoken före bytet. Efter bytet nekades samma token av REST (`401`) och vid förhandsgranskning i GraphQL (`FORBIDDEN`). En ny token fungerade i båda fallen.
+
+**Begränsning i omtestet för [#164](https://github.com/Thebeatkicks/DevVuers/issues/164).** Vi kunde inte manuellt verifiera att en pågående session från före deployen nekades i staging. Ingen flik med en sådan session fanns kvar. Inloggningsförsöken med det gamla lösenordet testade bara nya inloggningar.
 
 ## Kända brister som bedöms kunna följa med till v1.0
 
@@ -39,7 +47,7 @@ Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataf
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
 - För tur 188 visade Postgres två bildposter (244 och 245) efter två godkända försök. Båda anropen gav fyra variantsignaturer. API-tiderna var 1 280 ms respektive 195 ms. Kallstartsmarkeringen gällde bildfunktionen. Vi har inte tvingat fram en återställning av databaserna.
 - [ ] Stäm av användarsynliga restskulder med Sheyma mot [M0-inventeringen](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) och [#157](https://github.com/Thebeatkicks/DevVuers/issues/157).
-- [ ] Slutför KI-11–13. Länka rättningar och omtest för varje kritisk brist innan M12 taggas.
+- [ ] Slutför KI-11 och KI-12. Granska den dokumenterade testbegränsningen för KI-13 innan #164 stängs.
 - [ ] Kontrollera [driftsatt SHA](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/api/health) mot leveransversionen och gå igenom berörda flöden tillsammans.
 - [ ] Låt någon annan än författaren förklara varför exempelvis KI-05 kan följa med till v1.0. Anteckna granskare och datum.
 
