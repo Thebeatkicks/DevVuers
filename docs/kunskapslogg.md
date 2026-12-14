@@ -37,7 +37,7 @@ Jag har fått en djupare förståelse för Vue och lärt mig navigera i projekte
 
 ### Kvar att förstå
 
-Svårt att felsöka i en hel kodbas efter fel. 
+Svårt att felsöka i en hel kodbas efter fel. Jag vill bli säkrare på när jag ska dela upp något i en egen komponent.
 
 ## Vecka 39 – Routing, state och CI
 
@@ -53,7 +53,7 @@ Under veckan har jag arbetat med automatiska kontroller som körs när vi skicka
 
 ### Kvar att förstå
 
-När räcker state i en komponent och när behöver flera vyer dela en store?
+När räcker state i en komponent och när behöver flera vyer dela en store? Jag vill också förstå bättre när information behöver delas mellan flera sidor.
 
 ## Vecka 40 – TypeScript och kvalitetssäkring
 
@@ -69,7 +69,7 @@ Jag har fått bättre förståelse för TypeScript och hur typer hjälper oss at
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilket viktigt fel kan fortfarande passera trots att våra nuvarande tester är gröna?]
+Jag vill bli bättre på att välja vad som är viktigast att testa.
 
 ## Vecka 41 – NoSQL och containrar
 
@@ -85,7 +85,7 @@ Jag har arbetat med MongoDB och börjat förstå skillnaden mot en databas med t
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vad händer om en refererad användare tas bort i PostgreSQL men dess turdokument finns kvar i MongoDB?]
+Jag vill förstå bättre när MongoDB passar bättre än en databas med tabeller. Tycker jag har en okej bild av detta men kan alltid stärkas med fler exempel.
 
 ## Vecka 42 – GraphQL
 
@@ -101,7 +101,7 @@ Jag har fått en bättre förståelse för GraphQL och hur klienten kan fråga e
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Varför kan en liten GraphQL-respons ändå kräva många frågor till databasen?]
+Jag vill bli säkrare på när GraphQL ger en tydlig fördel jämfört med REST.
 
 ## Vecka 43 – GraphQL i klienten och integrationstester
 
@@ -117,7 +117,7 @@ Jag har förstått mer av varför det inte räcker att testa varje del för sig.
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilka användarflöden behöver ett webbläsartest utöver API-integrationstesterna?]
+Jag vill förstå vilka fel våra integrationstester fortfarande kan missa.
 
 ## Vecka 44 – Hosting och moln
 
@@ -132,7 +132,7 @@ Jag har fått bättre koll på skillnaden mellan att hyra en server, använda en
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilka ändringar behövs för beständig data och återställning om staging blir produktion?]
+Jag vill få bättre koll på vad som behövs för att gå från en testmiljö till en app för riktiga användare.
 
 ## Vecka 45 – Serverless
 
@@ -148,7 +148,7 @@ Jag har börjat förstå serverless och varför vissa uppgifter kan köras som s
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilken del av funktionskoden kan flyttas oförändrad och vilken del är Azure-specifik?]
+Jag vill förstå bättre hur funktionens uppstart påverkar användarens väntetid.
 
 ## Vecka 46 – OWASP
 
@@ -164,7 +164,7 @@ Jag har fått bättre förståelse för OWASP Top 10, som samlar vanliga och all
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilken risk finns kvar trots skannrarna, och hur skulle vi upptäcka eller begränsa den?]
+Jag vill bli bättre på att upptäcka säkerhetsbrister som våra automatiska kontroller inte hittar.
 
 ## Vecka 47 – Headless CMS
 
@@ -179,7 +179,7 @@ Jag har fått en bättre bild av vad ett headless CMS är. Redaktören kan hante
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Hur märks det för användaren om CMS:et ligger nere eller webhooken inte kommer fram?]
+Jag vill förstå hur vi bäst hanterar att CMS:et tillfälligt inte går att nå. Detta känns som en risk som man behöver ta höjd för. Det kan ju vara så enkelt som att något i koden ändras och det helt plötsligt inte går att nå CMS:et. 
 
 ## Vecka 48a – Rendering och prestanda
 
@@ -198,7 +198,7 @@ Min pipelinebeskrivning: [PR #147](https://github.com/Thebeatkicks/DevVuers/pull
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilken prestandaändring har jag själv mätt eller granskat, och vad visar före/efter?]
+Jag vill bli bättre på att tolka mätningarna och veta vad vi bör förbättra först.
 
 ## Vecka 48b – Struktur och skalbarhet
 
@@ -214,7 +214,7 @@ Jag har fått bättre förståelse för varför vi delar upp appen i vyer, kompo
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilken konkret del skulle bli svår att ändra om vi lade dubbelt så många vyer i appen?]
+Jag vill bli säkrare på hur vi håller koden lätt att arbeta med när appen växer.
 
 ## Vecka 50 – Tekniska motiveringar
 
@@ -230,4 +230,4 @@ Jag har arbetat med att koppla in AI-granskning i vårt PR-flöde. Jag ser det s
 
 ### Kvar att förstå
 
-[Fyll i din egen fråga. Förslag: Vilket konkret råd från AI-granskningen har jag kontrollerat, och hur?]
+Jag vill bli bättre på att avgöra vilka förslag från AI-granskningen som faktiskt är användbara. Men också när det går att lite mer på AI:n. 
