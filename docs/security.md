@@ -64,7 +64,7 @@ client/security-headers.conf inkluderas i varje location i client/nginx.conf.tem
 
 Vi sätter Content-Security-Policy, X-Content-Type-Options: nosniff, X-Frame-Options: DENY, Referrer-Policy och Permissions-Policy. server_tokens off döljer nginx-versionen.
 
-CSP tillåter egna skript och blockerar inline-skript. Inline-stilar tillåts medvetet och behandlas som WARN i ZAP. API- och GraphQL-svar får Cache-Control: no-store. Hashade statiska assets får lång cachetid och public, immutable.
+I den byggda klienten tillåter [CSP](../client/security-headers.conf) skript och stilmallar från samma ursprung. Efter KI-11 blockerar policyn även inline-stilar. [RichText](../client/src/components/RichText.vue) återger CMS-innehållet med HTML-element som `strong` och `em`. Klassernas stilar ligger i byggda CSS-filer, så redaktionellt innehåll behöver inget undantag. API- och GraphQL-svar får Cache-Control: no-store. Hashade statiska assets får lång cachetid och public, immutable.
 
 Headrarna är verifierade både lokalt och i staging. Den 2026-11-18 gav stagingens `/`, `/api/health` och `/assets/index-BSriNDjL.js` HTTP 200 med CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` och `Server: nginx` utan versionsnummer. API-svaret hade `Cache-Control: no-store` och asset-filen lång cachetid med `public, immutable`. Se slutbevisen under Skanning i pipelinen.
 
@@ -112,7 +112,6 @@ Lokalt verifierades /, /api/health och en byggd JavaScript-fil under /assets/ me
 - Säkerhetshändelser som nekad åtkomst och misslyckade inloggningar saknar komplett loggning och larmning.
 - Utvecklingsberoenden har kvar audit-fynd. Produktionsauditen är ren; detta betyder inte att utvecklingsverktygen är fria från sårbarheter.
 - DS-0002 ignoreras för nginx-klienten enligt motiveringen i .trivyignore. Eftersom undantaget gäller hela regel-id:t kontrollerar CI separat att API-processen kör med uid 1000.
-- Inline-stilar tillåts i CSP. Inline-skript tillåts inte.
 - Bilduppladdningen skickar metadata, inte bildens bytes, enligt M7:s avgränsning.
 - Om bildfunktionen misslyckas kan en sparad fotorad bli kvar trots att API:et svarar 502.
 
