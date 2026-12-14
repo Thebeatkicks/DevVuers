@@ -2,7 +2,7 @@
 
 ## Vad vi kopplade in
 
-Vi valde att koppla in modellen `claude-opus-5-5` med `effoert: medium`, `max_tokens: 16 000` och server-side fallback via SDK:t `@anthropic-ai/sdk 1.12.0`. Workflowen `.github/workflows/ai-review.yml`(jobbet AI-granskning (förslag)) triggas automatiskt vid `pull_request`-händelserna `opened` och `synchronize`, dock inte på PR:ar från forkar. Den skapar en diff för ändringar i `client/src/` och `api/src/` och kör `npm run ai:review`, vilket i sin tur kör `scripts/ai-review.mjs` och `scripts/lib/claude.mjs`.
+Vi valde att koppla in modellen `claude-opus-5-5` med `effort: medium`, `max_tokens: 16 000` och server-side fallback via SDK:t `@anthropic-ai/sdk 1.12.0`. Workflowen `.github/workflows/ai-review.yml`(jobbet AI-granskning (förslag)) triggas automatiskt vid `pull_request`-händelserna `opened` och `synchronize`, dock inte på PR:ar från forkar. Den skapar en diff för ändringar i `client/src/` och `api/src/` och kör `npm run ai:review`, vilket i sin tur kör `scripts/ai-review.mjs` och `scripts/lib/claude.mjs`.
 
 Workflowen har endast rättigheterna`contents: read` och `pull-requests: write`, så AI:n får bara läsa koden och lämna en rådgivande kommentar på PR:en som innebär att den aldrig stoppar en merge och ingår inte i branch protection. Modellpriset är $4 per miljon in-tokens och $20 per miljon ut-tokens (tänkande inräknat), och exakt tokenåtgång för varje körning loggas på raden `Tokens:` i jobbets logg.
 
@@ -28,7 +28,10 @@ Datan tas emot av **Anthropic** via deras kommersiella API. Enligt Anthropics vi
 
 ## Våra regler
 
-*Tre till fem rader. När läser ni kommentaren, vem svarar på den, vad händer när ni inte håller med, och vad får modellen aldrig avgöra?*
+1. PR-författaren läser den senaste AI-kommentaren före merge och svarar på konkreta fynd med åtgärd eller motivering.
+2. Vi kontrollerar påståenden mot koden och testerna, även i filer utanför diffen som routern och våra stores.
+3. Vid oenighet visar vi i PR:en vad som talar för vår bedömning. En annan teammedlem granskar underlaget och avgör om ändringen kan godkännas.
+4. Granskaren kontrollerar alltid funktion, behörigheter och berörda användarflöden, även när modellen är tyst. AI får aldrig godkänna, stoppa eller merga en PR och ersätter inga CI-krav.
 
 ## Den genererade komponenten
 
