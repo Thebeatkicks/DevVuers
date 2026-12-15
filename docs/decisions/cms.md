@@ -61,7 +61,6 @@ Redaktionens innehåll låg som `body_html` i Postgres och sattes in i klienten 
 
 Redaktionen ändrar guider och notiser några gånger i veckan och redaktörerna kan inte koda så i dag mejlar de ändringar till oss. Contentful låter dem rätta och publicera utan oss. Gratisnivån räcker: med en minuts cache gör API:et högst ett anrop i minuten per innehållstyp, och en publicering som syns inom en minut (direkt med webhooken) är acceptabel för innehåll som ändras sällan. Markdown i repot hade flyttat problemet från databasen till git i stället för att lösa det.
 
-## Vad som hade fått oss att byta
 
 ## Vad som hade fått oss att byta
 
