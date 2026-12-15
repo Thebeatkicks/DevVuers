@@ -2,6 +2,7 @@
 
 **Datum:** 1 december 2026  
 **Beslut:** Utpost använder en Vue-baserad SPA med rendering i webbläsaren (CSR). Vi inför inte SSR, SSG eller en hybridlösning i nuläget.
+**Status för aktuellt beslut:** Bekräftat vid omprövning 2026-12-15, inga ändringar har gjorts i renderingsbeslutet
 
 ## Bakgrund
 
@@ -21,6 +22,6 @@ Våra Lighthouse-mätningar efter optimering visar 59–60 kB JavaScript och 67�
 
 Nackdelen med CSR är att webbläsaren behöver hämta och köra JavaScript innan appens innehåll visas. Våra mätningar visar att det fungerar inom nuvarande budget, och route-splitting samt gzip håller nere den överförda mängden. LCP-budgeten är en varning snarare än ett stoppande fel eftersom den kan variera mellan körningar.
 
-## När vi omprövar beslutet
-
-Vi tar upp beslutet igen om offentliga sidor behöver bättre indexering, om innehåll måste visas innan klientens JavaScript har laddats eller om upprepade prestandamätningar visar att LCP inte längre klarar budgeten. Då jämför vi SSR eller en avgränsad hybridlösning mot samma sidor och mätförhållanden innan vi byter strategi.
+## Vad som hade fått oss att byta
+- om sökmotorindexering blir ett faktiskt krav ska minst 95 % av testade offentliga guider kunna renderas som komplett titel, beskrivning och huvudinnehåll i serverns första HTML-svar vid 10 slumpmässigt valda URL:er. 
+- om två av tre upprepade Lighthouse-körningar överskrider 2000 ms i LCP eller om samma körning misslyckas på JavaScript, total vikt eller CLS-budgeten, omprövar vi CSR och jämför avgränsad SSR eller hybridrendering mot samma sidor.  
