@@ -2,6 +2,8 @@
 
 **Datum:** 3 november 2026
 **Beslut:** Staging körs i Azure Container Apps Consumption i `swedencentral`. Produktionen är inte byggd ännu; den ska använda samma containerimages och deployflöde men hanterade, beständiga databaser, övervakning och minst en varm applikationsreplika.
+**Ändrat beslut:** Beslutet ändras inte i nuläget. Omseedning och
+databornas tillfällighet är ett medvetet stagingval, dokumenterat som KI-09,inte en plan för produktion.
 
 ## Bakgrund
 
@@ -60,5 +62,10 @@ API-/klientkoden, Dockerfiles, `GIT_SHA`, publika OCI-images och lokal Compose-k
 - **Kostnad:** noll replicas tar bort Container Apps compute-debitering när appen är nedskalad. Aktiv användning dras från en Consumption-gratisallokering som delas med prenumerationen. Log Analytics är avstängt (`--logs-destination none`). Faktisk kostnad/kvotförbrukning ska hämtas från Cost Analysis, inte gissas från appens konfiguration.
 - **Hemligheter:** `skapa-staging.sh` skapar separata hemligheter för JWT, databas och demokonton med `openssl rand` och skickar dem till Container Apps secrets (`jwt-secret-v2`, `db-password` och [demolösenord](../security.md#demokonton-i-staging)). Värdena skrivs inte till repo-filer. GitHub-miljön har sex icke-hemliga Azure-ID-/konfigurationsvariabler och inga secrets. Lokalt används en ny utvecklingsnyckel från rotens `.env.example` i en gitignorerad `api/.env`; den får inte användas i molnet.
 - **Åtkomst:** Deploy-principalen har Contributor på resursgruppen, inte prenumerationen. Teamets portalåtkomst och faktisk quota-/kostnadsfördelning beror på prenumerationsägaren och måste kontrolleras i Azure IAM/Cost Analysis.
+
+## Vad som hade fått oss att byta
+
+- om 3 av 5 kontrollerade kallstarter från noll replicas överstiger 60 sekunder eller om `/api/health` inte svarar inom 60 sekunder under samma förutsättning, omprövar vi `minReplicas: 0` och jämför one warm replica mot warm-hållning.
+- om staging behöver bevara användare, turer eller bilduppladdningar mellan pass, eller om staging ska användas för produktsnära beteenden, flyttar vi Postgres och MongoDB till managed eller beständiga databaser.
 
 **Skrivet av:** Utpost-teamet

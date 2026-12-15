@@ -3,6 +3,9 @@
 **Datum:** 20/11 - 2026
 
 **Beslut:** Redaktionens innehåll, guidernas brödtext och notiserna, bor i Contentful så att redaktörerna kan ändra och publicera utan en utvecklare. Strukturerad data och relationer ligger kvar i Postgres, och ett stabilt guide-ID kopplar ihop systemen.
+**Ändrat beslut:** Beslutet ändrades inte. Modellen avgränsades efter
+implementationen: strukturerad guide-/notisdata stannar i Postgres och
+redaktionellt innehåll ligger i CMS:et.
 
 **CMS:** Contentful
 
@@ -60,8 +63,10 @@ Redaktionen ändrar guider och notiser några gånger i veckan och redaktörerna
 
 ## Vad som hade fått oss att byta
 
-* Vi passerar månadstaket trots cachen, och nästa nivå kostar mer än vi kan motivera.
-* Redaktionen behöver något gratisnivån saknar (flera språk, godkännandesteg, fler roller), eller vi lanserar i ett land till.
+## Vad som hade fått oss att byta
+
+- om månadsförbrukningen når 100 000 anrop eller 80 % av taket i två på varandra följande månader omprövar vi planen och mäter hur cache- och webhookflödet kan minska läsanropen.
+- om redaktionen behöver fler språk, godkännandesteg eller fler än den nuvarande redaktionsrollen inom ett år väljer vi ett CMS eller arbetsflöde som stöder dessa krav.
 
 ## Konsekvenser
 
