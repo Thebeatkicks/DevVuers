@@ -106,6 +106,8 @@ Säkerhetsråden beskriver hur `glob` kan ge [hög processorbelastning](https://
 
 1. Länka till registrering från inloggningssidan och verifiera att en ny besökare kan skapa konto utan direktlänk.
 2. Förklara vad bildfunktionen sparar före filvalet och visa den bara för den som får använda den.
+3. Städa upp UI- och tillgänglighetsbristerna i klienten: konsekvent svenska och radbrytning i menyn (`KI-01`), profilsidans layout (`KI-04`), synlig fetstil i notiser (`KI-14`), egen favicon och sidtitel (`KI-16`) samt `BaseButton` på inloggningssidan (`KI-17`).
+4. Införa refresh-token i en `httpOnly`-cookie så att sessionen överlever sidomladdning (`KI-05`) och åtgärda kvarvarande N+1-frågor i REST-endpointen `GET /api/tours` (S1 i `docs/debt.md`).
 
 [#155]: https://github.com/Thebeatkicks/DevVuers/issues/155
 [#157]: https://github.com/Thebeatkicks/DevVuers/issues/157
