@@ -26,7 +26,11 @@ properties:
       transport: auto
       allowInsecure: false
     secrets:
-      - name: jwt-secret
+      - name: seed-editor-password
+        value: __SEED_EDITOR_PASSWORD__
+      - name: seed-member-password
+        value: __SEED_MEMBER_PASSWORD__
+      - name: jwt-secret-v2
         value: __JWT_SECRET__
       - name: database-url
         value: postgres://utpost:__DB_PASSWORD__@localhost:5432/utpost
@@ -56,12 +60,18 @@ properties:
             value: "4000"
           - name: SEED_ON_START
             value: "1"
+          - name: UTPOST_ENV
+            value: staging
+          - name: SEED_EDITOR_PASSWORD
+            secretRef: seed-editor-password
+          - name: SEED_MEMBER_PASSWORD
+            secretRef: seed-member-password
           - name: DATABASE_URL
             secretRef: database-url
           - name: MONGO_URL
             secretRef: mongo-url
           - name: JWT_SECRET
-            secretRef: jwt-secret
+            secretRef: jwt-secret-v2
           - name: IMAGE_FUNCTION_URL
             value: https://<funktionsapp>.azurewebsites.net/api/process-image
           - name: IMAGE_FUNCTION_KEY

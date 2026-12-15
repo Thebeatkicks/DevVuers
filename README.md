@@ -162,11 +162,13 @@ Se [pipelinebeskrivningen](docs/pipeline.md) och
 
 `.env.example` i repots rot listar miljövariablerna och innehåller bara lokala utvecklingsvärden. För lokal utveckling kopieras den till den gitignorerade `api/.env`. `api/src/config.js` läser `JWT_SECRET` från miljön och vägrar starta om den saknas; API-adresserna i koden har endast lokala standardvärden. Klientens nginx använder `API_UPSTREAM` från miljön: `api:4000` i Compose och `localhost:4000` i Azure.
 
-`infra/azure/skapa-staging.sh` skapar ett slumpmässigt JWT-värde och databaslösenord när staging sätts upp och skickar dem till Azure Container Apps secrets (`jwt-secret` och `db-password`). Värdena skrivs inte till repo-filer och ska inte kopieras till dokumentationen. GitHub-miljön `azure-staging` innehåller sex Azure-ID-/konfigurationsvariabler och inga GitHub secrets. GitHub Actions loggar in med OIDC.
+`infra/azure/skapa-staging.sh` skapar separata slumpvärden för JWT, databas och två demokonton när staging sätts upp och skickar dem till Azure Container Apps secrets (`jwt-secret-v2`, `db-password`, `seed-editor-password` och `seed-member-password`). Värdena skrivs inte till repo-filer och ska inte kopieras till dokumentationen. GitHub-miljön `azure-staging` innehåller sex Azure-ID-/konfigurationsvariabler och inga GitHub secrets. GitHub Actions loggar in med OIDC.
 
-Historiken för API-konfigurationen visar att den hårdkodade nyckeln först fanns i `da7a125` (17 september 2026) och togs bort ur `api/src/config.js` i `2f223b6` (8 oktober 2026). Den nya stagingnyckeln ligger i Azure Container Apps secret `jwt-secret`; själva värdet dokumenteras inte. Värdet hade även dokumenterats i en äldre skuldpost, så det repo-breda historiksöket visar den dokumentationshistoriken också. Historiken skrivs inte om; kontrollera aktuella filer separat.
+Historiken för API-konfigurationen visar att den hårdkodade nyckeln först fanns i `da7a125` (17 september 2026) och togs bort ur `api/src/config.js` i `2f223b6` (8 oktober 2026). Efter deploy av KI-13 ligger stagingnyckeln i Azure Container Apps secret `jwt-secret-v2`; själva värdet dokumenteras inte. Värdet hade även dokumenterats i en äldre skuldpost, så det repo-breda historiksöket visar den dokumentationshistoriken också. Historiken skrivs inte om; kontrollera aktuella filer separat.
 
 ## I molnet (M6)
+
+Behöriga teammedlemmar hämtar respektive demolösenord i Azure Portal under **utpost-staging → Hemligheter**. Kontakta appens administratör om åtkomst saknas. Lokal seedning och CI behöver inga Azure-värden. Se [rotation och omtest](docs/security.md#demokonton-i-staging).
 
 **Staging:** [öppna Utpost](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/). Azure Container App `utpost-staging` körs i `swedencentral`, resursgruppen `utpost-henrik-martini-rg`, med fyra containrar: nginx-klient, API, Postgres och MongoDB. Endast nginx har publik HTTPS-ingress. Staging skalar till noll och databaserna har ingen beständig volym; en tom databas seedas vid start.
 
