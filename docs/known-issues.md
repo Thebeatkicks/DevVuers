@@ -35,6 +35,8 @@ Vi bedömer varje rad utifrån åtkomst till appen, fungerande inloggning, dataf
 | KI-12 | Startsidan saknar COOP, COEP och CORP. | Öppna startsidan i staging och kontrollera dokumentets svarshuvuden i webbläsarens nätverksflik. Se [ZAP-rapporten](https://github.com/Thebeatkicks/DevVuers/actions/runs/49376929159) och [regel 90004](../.zap/rules.tsv). | Webbläsaren har svagare skydd för hur fönster från olika ursprung samverkar och hur resurser bäddas in mellan webbplatser. | **Ej kritisk.** Vi accepterar den låga risken för v1.0 av skälen nedan. | [#155] |
 | KI-14 | Datumet i notisen om Storforsbron saknar synlig fetstil. | Inspektera ”30 november” på startsidan. Elementet `<strong>` har beräknad `font-weight: 400`. | Läsare kan missa att redaktionen betonat datumet. | Datumet går att läsa och HTML-markeringen finns kvar. Den [globala regeln](https://github.com/Thebeatkicks/DevVuers/blob/6920342/client/src/assets/base.css#L53-L59) satte redan före KI-11 normal teckenvikt på alla element. Vi bedömer detta som en befintlig, icke-kritisk visuell brist. | [#155] |
 | KI-15 | Sju utvecklingspaket har medelhöga audit-fynd via `glob` och `minimatch`. | Kör `npm audit` och `npm audit --omit=dev` i repots rot på [fbae089](https://github.com/Thebeatkicks/DevVuers/commit/fbae089). | Vissa filmönster kan belasta utvecklingsmiljön och CI eller ge fel filurval. | Produktionsauditen gav noll fynd. Vi hittade inget flöde där en besökare styr filmönstren. Vi accepterar den kvarvarande risken inför v1.0 enligt bedömningen nedan. | [#155] |
+| KI-16 | Webbläsarfliken visar Vue/Vites standardikon och sidtiteln `Vite App`. | [index.html](../client/index.html) och [favicon.ico](../client/public/favicon.ico) | Besökaren ser en standardikon och fel sidtitel i webbläsarfliken. | Påverkar inte funktionalitet, säkerhet eller data. Kosmetisk brist; berör M0-skuld 3. | [#157] |
+| KI-17 | Inloggningsknappen använder vanlig `<button>` i stället för `BaseButton.vue`. | [Logga in](../client/src/views/LoginView.vue) (rad 58) | Knappens utseende avviker från övriga knappar som använder [BaseButton](../client/src/components/BaseButton.vue). | Inloggningsknappen fungerar som väntat. Ren UI-inkonsekvens; berör M0-skuld 12. | [#157] |
 
 ### KI-12 – Beslut om isolering mellan webbplatser
 
@@ -83,11 +85,17 @@ Säkerhetsråden beskriver hur `glob` kan ge [hög processorbelastning](https://
 
 - På den testade versionen svarade både Postgres och MongoDB i `/api/health`. Fel lösenord nekades och ett besök på profilen efter utloggning ledde till inloggningssidan.
 - För tur 188 visade Postgres två bildposter (244 och 245) efter två godkända försök. Båda anropen gav fyra variantsignaturer. API-tiderna var 1 280 ms respektive 195 ms. Kallstartsmarkeringen gällde bildfunktionen. Vi har inte tvingat fram en återställning av databaserna.
-- [ ] Stäm av användarsynliga restskulder med Sheyma mot [M0-inventeringen](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) och [#157](https://github.com/Thebeatkicks/DevVuers/issues/157).
+- [x] Stäm av användarsynliga restskulder med Sheyma mot [M0-inventeringen](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) och [#157](https://github.com/Thebeatkicks/DevVuers/issues/157) *(avstämd 2026-12-15: M0 #2 = KI-03, M0 #9 = KI-05, M0 #3 = KI-16, M0 #12 = KI-17)*.
 - [x] KI-11 verifierad på startsidan och i guideflödet efter [#167](https://github.com/Thebeatkicks/DevVuers/pull/167).
-- [ ] Granska den dokumenterade testbegränsningen för KI-13 innan [#164](https://github.com/Thebeatkicks/DevVuers/issues/164) stängs.
+- [x] Granska den dokumenterade testbegränsningen för KI-13 innan [#164](https://github.com/Thebeatkicks/DevVuers/issues/164) stängs *(granskad av Sheyma 2026-12-15, se nedan)*.
 - [ ] Kontrollera [driftsatt SHA](https://utpost-staging.livelystone-51f31c82.swedencentral.azurecontainerapps.io/api/health) mot leveransversionen och gå igenom berörda flöden tillsammans.
-- [ ] Låt någon annan än författaren förklara varför exempelvis KI-05 kan följa med till v1.0. Anteckna granskare och datum.
+- [x] Låt någon annan än författaren förklara varför exempelvis KI-05 kan följa med till v1.0. Anteckna granskare och datum *(Sheyma, 2026-12-15 – motivering för KI-01 nedan)*.
+
+### Oberoende granskning (Sheyma, 2026-12-15)
+
+- **Varför KI-01 kan följa med till `v1.0`:** Att huvudmenyn blandar svenska och engelska (och att ”Logga in” radbryts) påverkar inte applikationens funktionalitet, inloggning eller datasäkerhet — alla navigeringslänkar fungerar och går att använda. Bristen är i stället en UI- och tillgänglighetsfråga och utgör därför inte ett blockerande fel för `v1.0`, utan kan åtgärdas efter leverans.
+- **Kontroll av bedömningen för KI-13:** Kodgranskning av [seed-passwords.js](../api/src/db/seed-passwords.js), [auth.js](../api/src/lib/auth.js) och [server.js](../api/src/graphql/server.js) bekräftar att Azure-miljön kräver två separata staginglösenord på minst 24 tecken samt att både REST och GraphQL enbart verifierar tokens mot aktuell `JWT_SECRET` (med en timmes giltighetstid). Tillsammans med verifierad `jwt-secret-v2` på staging-revisionen `utpost-staging--sha-3846a8f`, manuellt omtest av inloggning och det lokala nyckelbytestestet (`401`/`FORBIDDEN`) är den dokumenterade testbegränsningen (ingen gammal öppen staging-flik kvar) rimlig och bedömningen tillräcklig för att stänga [#164](https://github.com/Thebeatkicks/DevVuers/issues/164).
+- **Avstämning av användarsynliga M0-restskulder ([#157](https://github.com/Thebeatkicks/DevVuers/issues/157)):** Av de fyra användarsynliga posterna från M0-avstämningen var M0-skuld 2 (`KI-03`) och M0-skuld 9 (`KI-05`) redan med i tabellen; M0-skuld 3 (`KI-16`) och M0-skuld 12 (`KI-17`) har nu lagts till som icke-kritiska rader. Övriga kvarvarande M0-/senare delskulder (M0 #7 i `compose.yaml` och S1 i REST `GET /api/tours`) är interna kod-/infra-skulder utan direkt synlighet i UI:t.
 
 ## Lagat efter `M12`
 
@@ -98,5 +106,8 @@ Säkerhetsråden beskriver hur `glob` kan ge [hög processorbelastning](https://
 
 1. Länka till registrering från inloggningssidan och verifiera att en ny besökare kan skapa konto utan direktlänk.
 2. Förklara vad bildfunktionen sparar före filvalet och visa den bara för den som får använda den.
+3. Städa upp UI- och tillgänglighetsbristerna i klienten: konsekvent svenska och radbrytning i menyn (`KI-01`), profilsidans layout (`KI-04`), synlig fetstil i notiser (`KI-14`), egen favicon och sidtitel (`KI-16`) samt `BaseButton` på inloggningssidan (`KI-17`).
+4. Införa refresh-token i en `httpOnly`-cookie så att sessionen överlever sidomladdning (`KI-05`) och åtgärda kvarvarande N+1-frågor i REST-endpointen `GET /api/tours` (S1 i `docs/debt.md`).
 
 [#155]: https://github.com/Thebeatkicks/DevVuers/issues/155
+[#157]: https://github.com/Thebeatkicks/DevVuers/issues/157
