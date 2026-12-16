@@ -1,6 +1,6 @@
-# Utpost – slutrapport
+# Utpost: rapport
 
-**DevVuers** · Sheyma, Yasmin, Ella och Henrik · [Teamrepo](https://github.com/Thebeatkicks/DevVuers) · [Underlag för M12](https://github.com/Thebeatkicks/DevVuers/tree/304f8d2)
+Teamrepo: [DevVuers](https://github.com/Thebeatkicks/DevVuers) · Skriven för taggen `M12` utifrån [304f8d2](https://github.com/Thebeatkicks/DevVuers/tree/304f8d2) · I teamet: Sheyma, Yasmin, Ella och Henrik
 
 ## 1 Utpost före och efter
 
@@ -25,7 +25,7 @@ En senare skuld, S1, gäller extra databasfrågor per tur. För 50 turer minskad
 
 ## 2 Arkitekturen i dag
 
-[Arkitekturskissen i README](../README.md#arkitektur) visar anropen från webbläsaren till datalagren och hur GitHub Actions driftsätter systemet. I Azure Container Apps kör vi nginx, Express-API:et, Postgres och MongoDB tillsammans. Nginx levererar Vue-klienten och skickar REST- och GraphQL-anrop vidare till API:et, som hämtar redaktionellt innehåll från Contentful och anropar en separat Azure Function för bildbearbetning. Lokalt behåller Docker Compose data i volymer, medan staging fyller tomma databaser med testdata efter en kallstart. Vi beskriver driftvalen i [hosting](decisions/hosting.md) och [serverless](decisions/serverless.md).
+[Arkitekturskissen i README](../README.md#arkitektur) visar hur Vue-klienten, Express-API:et och databaserna hänger ihop i Azure Container Apps. När en besökare öppnar en tur skickar nginx klientens GraphQL-fråga vidare till API:et. API:et läser turens grunduppgifter från Postgres och mätpunkterna till höjdprofilen från MongoDB. Redaktionella notiser kommer från Contentful och en separat Azure Function hanterar bildbearbetningen. Lokalt behåller Docker Compose data i volymer, medan staging fyller tomma databaser med testdata efter en kallstart. [GitHub Actions](../.github/workflows/ci.yml) kör tester, säkerhetskontroller och prestandamätningar. På `main` driftsätter pipelinen även i Azure och kontrollerar att `/api/health` visar rätt commit.
 
 ## 3 Tre beslut vi står för
 
