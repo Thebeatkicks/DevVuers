@@ -95,7 +95,11 @@ Jag har lärt mig att AI-genererad kod kan se färdig ut utan att passa in i pro
 - [PR #120](https://github.com/Thebeatkicks/DevVuers/pull/120): genomförde säkerhetsåtgärder i API:et, bland annat lösenordshashning och åtkomstkontroll.
 - [PR #136](https://github.com/Thebeatkicks/DevVuers/pull/136): kompletterade prestandadokumentation och renderingsbeslut.
 
-**[FYLL I – Ellas eget stycke]** Mitt konkreta bidrag, ett val jag gjorde och vad jag lärde mig.
+Jag införde Dataloader för N+1 problemet i GraphQL, stärkte säkerheten i API:et med lösenordshashning och åtkomstkontroll och dokumentarde prestanda och renderingsbeslut. 
+
+Ett val jag vill lyfta är att skapa nya DataLoaders för varje anrop i context. Alternativet hade varit en gemensam uppsättning för hela servern, men då kunde gammal data ligga kvar i cachen och delas mellan användare. 
+
+Jag lärde mig att N+1-problem är lätta att missa, eftersom allt kan verka fungera även när API:et ställer onödigt många frågor. Att räkna databasfrågorna visade vad DataLoader hade för påverkan. Utan dataloaders hade antalet fortsatt att växa mer fler turer. 
 
 ### Henrik
 
