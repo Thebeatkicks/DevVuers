@@ -94,7 +94,11 @@ PR-urvalet nedan bygger på PR-författare i GitHub och är ett förslag. Var oc
 - [PR #130](https://github.com/Thebeatkicks/DevVuers/pull/130): dokumenterade CMS-beslutet.
 - [PR #151](https://github.com/Thebeatkicks/DevVuers/pull/151): anpassade den AI-genererade höjdprofilen.
 
-**[FYLL I – Yasmins eget stycke]** Mitt konkreta bidrag, ett val jag gjorde och vad jag lärde mig.
+Jag införde urql och GraphQL Code Generator i repot för startsidan och turlistan, dokumenterade CMS-beslutet och skapade med hjälp av Claude en AI genererad komponent som visar höjdprofil för varje tur. 
+
+Ett val jag vill lyfta är att använda Contentful för guidernas brödtext och notiserna, i stället för Markdown-filer i repot. Med Contentful kan redaktörerna själva ändra och publicera utan att kunna Git eller vänta på en deploy. 
+
+Jag har lärt mig att AI-genererad kod kan se färdig ut utan att passa in i projektet. Speciellt när det gäller formatering. Var tvungen att se till att jag kör . Jag lärde mig också att en innehållsmodell måste stämmas av mot koden, annars kan en redaktör ändra något utan att det syns på sajten.
 
 ### Ella
 
