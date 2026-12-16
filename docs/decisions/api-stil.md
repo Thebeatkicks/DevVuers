@@ -32,7 +32,7 @@ GraphQL Guides är mätt för jämförelse, men GuidesView använder REST.
 ### Tolkning: 
 Utav denna mätning är det tydligt att REST-anropet /api/tours returnerar 30 fält per tour varav 24 är oanvända. ToursView.vue använder 6 av dem. De övriga 24, alltså 80%, läses aldrig av vyn. 
 
-Den största delen av den oanvända datan är logs, en lista med 26 objekt per tour som vyn aldrig läser. Mätt i bytes utgör logs ca 84.4% av svaret (249 860 av 295 976 byte). Dessutom skickas hela user-objektet, inklusive email och password_hash, fast vyn bara läser display_name.
+Den största delen av den oanvända datan är logs, en lista med 26 objekt per tour som vyn aldrig läser. Mätt i bytes utgör logs ca 84.4% av svaret (249 860 av 295 976 byte). I mätningen före M8 skickades REST-svaret dessutom hela user-objektet, inklusive `email` och `password_hash`, fast vyn bara läser `display_name`. 
 
 Guides har färre oanvända fält än tours (45% mot 80%), men i bytes är over-fetchingen lika stor, ca 81 % mot 84 %. Mätt i bytes utgör body_html ca 64% av guides-svaret (16 669 av 26 106 byte), och de fem oanvända fälten tillsammans ca 81% (ca 21 064 byte). Det visar varför fältandelen ensam kan vilseleda. Det är egentligen datamängden som avgör hur mycket bandbredd som slösas.
 
@@ -110,7 +110,7 @@ Vi väljer GraphQL för ToursView. Skälet är att svaren blir mycket mindre, at
 
 GuidesView behåller REST och används som kontrollgrupp. Vi behåller både REST och GraphQL: GraphQL där mätningarna visar störst nytta, REST där det räcker (inloggning, registrering och guides).
 
-N+1 är redan åtgärdad för GraphQL-resolverns batchade relationer och DataLoader. Den nuvarande regressionstestrade gränsen är högst 2 databasfrågor för tourlistan. REST-listan /api/tours kan däremot fortfarande göra flera frågor per tur. 
+N+1 är redan åtgärdad för GraphQL-resolverns batchade relationer och DataLoader. Regressionstestet för turer och användare tillåter högst 2 databasfrågor. För hela turlistan med guider och foton uppmätte vi 4. REST-listan /api/tours kan däremot fortfarande göra flera frågor per tur. 
 
 **Ändrat beslut:** Den ursprungliga beskrivningen av N+1 ersätts av den nuvarande DataLoader-implementeringen. REST har inte fått samma batchning.
 
@@ -132,12 +132,12 @@ Allt flyttas till GraphQL, inklusive autentisering och filuppladdningar.
 
 ## Konsekvenser
 - Positivt:
-    - Mycket mindre svar: tours från 293 kB till 7 kB (ca 97 %)
+    - Mycket mindre svar: tours från 296 kB till 7 kB (ca 98 %)
     - Inga oanvända fält, och känsliga fält som password_hash och email exponeras inte.
     - En vy kan hämta tours, användare, guider och foton i ett anrop.
     - Schemat är ett tydligt, typat kontrakt, och createTour kräver inloggning via JWT.
 - Negativt / risker:
-    - N+1-problemet för GraphQL har åtgärdats med DataLoader. Användare, guider och foton hämtas nu i batchade frågor istället för en fråga per tur. Regressionstestet begränsar en turlista till högst två databasfrågor. REST-listan `/api/tours` har däremot fortfarande fler frågor per tur. Denna skillnad är viktig: DataLoader löser N+1 för GraphQL, men inte automatiskt för REST.
+    - N+1-problemet för GraphQL har åtgärdats med DataLoader. Användare, guider och foton hämtas nu i batchade frågor istället för en fråga per tur. Regressionstestet begränsar frågan efter turer och användare till högst två databasfrågor. Hela listan med guider och foton uppmättes till fyra. REST-listan `/api/tours` har däremot fortfarande fler frågor per tur. Denna skillnad är viktig: DataLoader löser N+1 för GraphQL, men inte automatiskt för REST.
     - SQL använder select *, så databasen läser alla kolumner trots att klienten bara ber om några. Fältvalet sparar nätverk, inte databasarbete.
     - HTTP-cachning är svårare med POST till /graphql än med GET på REST.
     - Resolvers måste skrivas om när tours flyttas till MongoDB.
@@ -151,7 +151,7 @@ Allt flyttas till GraphQL, inklusive autentisering och filuppladdningar.
     5. Efter en ny migreringsmätning: utvärdera om fler vyer ska flytta till GraphQL. Använd samma mätmetod.
 
 ## Vad som hade fått oss att byta 
-- om 50 turer via GraphQL kräver fler än 2 databasfrågor eller om REST eller GraphQL-kontrollen visar att GraphQL sänder minst 20 % större svar under 5 likadana körningar, omprövar vi valet. 
+- om 50 turer med användare via GraphQL kräver fler än 2 databasfrågor eller om REST eller GraphQL-kontrollen visar att GraphQL sänder minst 20 % större svar under 5 likadana körningar, omprövar vi valet. 
 - om fler än hälften av API:ets huvudvyflöden kräver GraphQL och kostnaden för att behålla två oberoende kontrakt blir större än nyttan, går vi till antingen bara GraphQL eller bara REST.
 ---
 **Skrivet och signerat av:**
