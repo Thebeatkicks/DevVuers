@@ -67,11 +67,15 @@ PR-urvalet nedan bygger på PR-författare i GitHub och är ett förslag. Var oc
 
 ### Sheyma
 
-- [PR #42](https://github.com/Thebeatkicks/DevVuers/pull/42): införde Pinia-stores.
-- [PR #121](https://github.com/Thebeatkicks/DevVuers/pull/121): kopplade autentisering, session och routing i klienten.
-- [PR #150](https://github.com/Thebeatkicks/DevVuers/pull/150): dokumenterade AI-granskning och datadelning.
+- [PR #42](https://github.com/Thebeatkicks/DevVuers/pull/42): införde Pinia-stores, delade TypeScript-typer och grundvyer i klienten.
+- [PR #106](https://github.com/Thebeatkicks/DevVuers/pull/106): implementerade Azure Function för bildbearbetning, API-koppling och staging-skript.
+- [PR #129](https://github.com/Thebeatkicks/DevVuers/pull/129): optimerade klientens prestanda (gzip, lazy-loading, CLS) och införde Lighthouse CI i pipelinen.
 
-**[FYLL I – Sheymas eget stycke]** Mitt konkreta bidrag, ett val jag gjorde och vad jag lärde mig.
+Jag bidrog med att införa Pinia-stores, delade TypeScript-typer och grundvyer i Vue-klienten, implementera vår Azure Function för bildbearbetning med tillhörande API-koppling och staging-skript samt optimera klientens prestanda och införa Lighthouse CI med prestandabudget i pipelinen.
+
+Ett tidigt val jag gjorde i PR [#42](https://github.com/Thebeatkicks/DevVuers/pull/42) var att redan där lägga grunden för inloggning (LoginView, api/auth.ts och session.ts) med tanken att kunna testa Pinia-storen vidare. Jag hann dock aldrig testa flödet fullt ut då, men strukturen blev en grund som vi kunde bygga vidare på när autentiseringen väl kopplades ihop i M8.
+
+Det jag tar med mig från projektet är vikten av att mäta och räkna på kostnader inom både molntjänster och prestanda. Mycket av arbetet handlar om att se vad som faktiskt kostar mest, oavsett om det gäller drift i molnet eller JavaScript-vikt och laddtider i klienten, för att veta vad som verkligen behöver ändras. Ett tydligt exempel var när vi i valde att köra vår Azure Function på Flex Consumption utan en *always-ready*-instans där vi accepterade cirka 0,7 sekunder kallstart vid bilduppladdning. Det räckte för vår belastning, skyddade API:ets tråd och höll oss inom gratiskvoten. Det finns många olika typer av molntjänster och lösningar, så man måste välja genomtänkt utifrån projektets faktiska behov.
 
 ### Yasmin
 
