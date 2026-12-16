@@ -3,6 +3,9 @@
 **Datum:** 20/11 - 2026
 
 **Beslut:** Redaktionens innehåll, guidernas brödtext och notiserna, bor i Contentful så att redaktörerna kan ändra och publicera utan en utvecklare. Strukturerad data och relationer ligger kvar i Postgres, och ett stabilt guide-ID kopplar ihop systemen.
+**Ändrat beslut:** Beslutet ändrades inte. Modellen avgränsades efter
+implementationen: strukturerad guide-/notisdata stannar i Postgres och
+redaktionellt innehåll ligger i CMS:et.
 
 **CMS:** Contentful
 
@@ -37,9 +40,9 @@ Redaktionens innehåll låg som `body_html` i Postgres och sattes in i klienten 
 | notis | `text` | Rich text | Notisens text. |
 | notis | `guideSlug` | Kort text | Kopplar notisen till en guide. |
 
-**Innehåll eller data?** Det redaktörerna skriver, alltså brödtext och notiser, är innehåll och flyttar. Det som klienten filtrerar, söker och sorterar på (region, svårighetsgrad, längd), och det som ingår i relationer (`tours.guide_id` → `guides(id)`), är data och stannar i Postgres. Region, svårighetsgrad, längd och bild skapades först även i Contentful men används inte av koden. En redaktör hade kunnat ändra dem utan att något hände på sajten. De ska tas bort ur innehållstypen så att modellen ovan är den som gäller.
+**Innehåll eller data?** Det redaktörerna skriver, alltså brödtext och notiser, är innehåll och flyttar. Det som klienten filtrerar, söker och sorterar på (region, svårighetsgrad, längd), och det som ingår i relationer (`tours.guide_id` → `guides(id)`), är data och stannar i Postgres. Region, svårighetsgrad, längd och bild skapades först även i Contentful men används inte av koden. En redaktör hade kunnat ändra dem utan att något hände på sajten. De ska tas bort ur innehållstypen så att modellen ovan är den som gäller. Notiser och redaktionell brödtext hämtas från Contentful. Guidernas grunduppgifter ligger i PostgreSQL.
 
-**Två ställen.** Titel och slug finns i båda systemen. Postgres är sanningskällan, och Contentful-kopian finns för redaktören. `published` i Postgres styr om guiden listas, och publiceringen i Contentful styr om texten visas. Migreringsskriptet sätter publiceringen i Contentful utifrån `published` i Postgres. Efter det synkas de inte automatiskt: avpublicerar en redaktör en guide i Contentful listas den fortfarande, men utan text. Det är en känd brist som vi löser om redaktionen börjar avpublicera guider.
+**Två ställen.** Titel och slug finns i båda systemen. Postgres är sanningskällan, och Contentful-kopian finns för redaktören. `published` i Postgres filtrerar populära guider men används inte i den vanliga guidelistan. Publiceringen i Contentful styr om texten visas. Migreringsskriptet sätter publiceringen i Contentful utifrån `published` i Postgres. Efter det synkas de inte automatiskt: avpublicerar en redaktör en guide i Contentful listas den fortfarande, men utan text. Det är en känd brist som vi löser om redaktionen börjar avpublicera guider.
 
 **Hur hittar API:et rätt post?** Postgres-id:t blir entry-ID `utpost-guide-<id>` och fältet `guideId`. `guideBody()` matchar på dem först och på slug i andra hand. Seeden skapar alltid guide 1–40 (`RESTART IDENTITY`), så kopplingen håller även när staging seedar om vid kallstart (`SEED_ON_START`). De fem guider som är opublicerade i seeden blir utkast i Contentful.
 
@@ -58,10 +61,11 @@ Redaktionens innehåll låg som `body_html` i Postgres och sattes in i klienten 
 
 Redaktionen ändrar guider och notiser några gånger i veckan och redaktörerna kan inte koda så i dag mejlar de ändringar till oss. Contentful låter dem rätta och publicera utan oss. Gratisnivån räcker: med en minuts cache gör API:et högst ett anrop i minuten per innehållstyp, och en publicering som syns inom en minut (direkt med webhooken) är acceptabel för innehåll som ändras sällan. Markdown i repot hade flyttat problemet från databasen till git i stället för att lösa det.
 
+
 ## Vad som hade fått oss att byta
 
-* Vi passerar månadstaket trots cachen, och nästa nivå kostar mer än vi kan motivera.
-* Redaktionen behöver något gratisnivån saknar (flera språk, godkännandesteg, fler roller), eller vi lanserar i ett land till.
+- om månadsförbrukningen når 100 000 anrop eller 80 % av taket i två på varandra följande månader omprövar vi planen och mäter hur cache- och webhookflödet kan minska läsanropen.
+- om redaktionen behöver fler språk, godkännandesteg eller fler än den nuvarande redaktionsrollen inom ett år väljer vi ett CMS eller arbetsflöde som stöder dessa krav.
 
 ## Konsekvenser
 

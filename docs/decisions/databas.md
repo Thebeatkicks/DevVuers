@@ -4,6 +4,19 @@
 **Datum beslutet togs:** 2026-10-13
 **Status:** Beslutad (Team DevVuers)  
 **Beslut:** Turer och deras mätpunkter (`points`) flyttas till MongoDB som ett inbäddat dokument per tur. Guider, användare och foton stannar kvar i PostgreSQL.
+**Ändrat beslut:** Beslutet begränsas i nuläget till att kopiera turens mätpunkter till MongoDB för GraphQL-fältet `Tour.logs`. Turer, användare, guider och foton ligger fortfarande i PostgreSQL. Den ursprungliga fullständiga MongoDB migreringen av turarna är inte genomförd. 
+## Ursprungsbeslut - 2026-10-13
+Teamet beslutade att flytta turbasdata och mätpunkter till MongoDB som ett inbäddat dokument per tur. Guider, användare och foton skulle stanna i PostgreSQL. Detta var ursprungliga arkitekturmålbilden. 
+
+## Faktisk implementering i aktuell main 
+
+- Turtabellen och REST-routes ligger fortfarande i postgreSQL
+- `GET /api/tours` och `GET /api/tours/:id` läser in turdata och mätpunkter från PostgreSQL
+- `POST /api/tours` och DELETE skriver eller tar bort poster i PostgreSQL
+- GraphQL använder fortfarande PostgreSQL för turarnas basdata 
+- Mätpunkterna (`tour_logs`) kopieras till MongoDB som `points` för GraphQL-fältet `Tour.logs`
+- GraphQL:s `Tour.logs` läser punkterna från MongoDB
+- Guider, användare och foton ligger fortfarande i PostgreSQL
 
 ## Bakgrund
 
@@ -73,14 +86,9 @@ Ett JSON-objekt per mätpunkt väger ca 100–130 byte.
 - `{ guide_id: 1 }` om turer ska kunna listas per guide
 - `{ id: 1 }` unikt, så att `/api/tours/:id` fortsätter fungera under migreringen
 
-- ToursView.vue (GET /api/tours)
-  - **MongoDB:** Hämtar alla turer utan mätpunkter (via projektion { points: 0 }).
-  - **Datainnehåll:** Översiktsdata och förberäknad statistik (point_count, duration_s, distans, m.m.) för att visa listan snabbt.
-
-- TourDetail.vue (GET /api/tours/:id)
-  - **MongoDB:** Hämtar hela turen tillsammans med alla dess mätpunkter (points).
-  - **PostgreSQL:** Hämtar tillhörande foton (photos).
-  - **Datainnehåll:** Komplett data för en enskild tur för att rita ut kartlinjen och visa bilder.
+- **ToursView.vue** använder GraphQL och hämtar turens basdata från PostgreSQL. Användaren, guiden och fotona hämtas via GraphQL-resolverns batchade frågor. 
+- **TourDetail.vue** hämtar turens basdata, foton och den övriga detaljinformationen från `GET /api/tours/:id` i PostgreSQL.
+- Turens mätpunkter hämtas från MongoDB av GraphQL:s `Tour.logs`-resolver. `tour_logs` har alltså kopierats till MongoDB. REST läser fortfarande mätpunkterna från PostgreSQL. 
 
 ## Vad som stannar i Postgres
 
@@ -89,14 +97,15 @@ Ett JSON-objekt per mätpunkt väger ca 100–130 byte.
 | `users` | PostgreSQL | Stannar | Hanterar inloggning, unik e-post och lösenordshash. Kräver ACID-transaktioner och strikt unikhet. |
 | `guides` | PostgreSQL | Stannar | Redaktionellt innehåll med `body_html`, sökning och egen livscykel. Ändras oberoende av turer. |
 | `photos` | PostgreSQL | Stannar | Innehåller metadata och bildreferenser kopplade till `tour_id`. Ligger kvar i Postgres för oberoende hantering. |
-| `tours` och `tour_logs` | MongoDB | Flyttar till MongoDB | Flyttas till MongoDB och slås ihop till en kollektion (`tours`) med inbäddade punkter. |
+| `tours` | PostgreSQL | Stannar i nuläget | Turens basdata ligger kvar i PostgreSQL. |
+| `tour_logs` | PostgreSQL och MongoDB | Kopierade mätpunkter | REST läser från PostgreSQL, GraphQL `Tour.logs` från MongoDB som `points` |
 
-## Så här ska migreringen gå till (genomförs i M5)
+## Genomförd migrering och återstående arbete 
 
-1. **Migreringsskript:** Ett Node.js-skript läser alla turer och tillhörande `tour_logs` ur PostgreSQL, beräknar aggregerade fält (`point_count`, etc.), bygger MongoDB-dokument och skriver dem till MongoDB.
-2. **API-omkoppling:** `/api/tours` ändras till att läsa från MongoDB. API-kontraktet (JSON-responsen) behålls identiskt så att frontend fungerar utan ändringar.
-3. **Datavalidering:** Antal turer och punkter verifieras automatiskt mellan databaserna, följt av stickprovskontroll av koordinater och statistik.
-4. **Avveckling:** Tabellen `tour_logs` i PostgreSQL behålls i läsläge under verifieringsfasen, för att därefter arkiveras/tas bort när M5 godkänts.
+1. **Migreringsskript:** Ett Node.js-skript läser turer och mätpunkter ur PostgreSQL, bygger MongoDB-dokument och skriver dem till MongoDB.
+2. **Genomförd avgränsning:** Turens mätpunkter kopieras till MongoDB. Turens databas och relationer till användare, guider och foton har ännu inte flyttats. 
+3. **Datavalidering:** Antal turer och punkter jämförs automatiskt mellan databaserna. 
+4. **Avveckling:** REST-rutterna och GraphQL-resolvern behåller PostgreSQL som källa för turars basdata så länge databasmigrerningen inte är utökad. 
 
 ## Alternativ vi jämförde
 
@@ -107,14 +116,14 @@ Ett JSON-objekt per mätpunkt väger ca 100–130 byte.
    * *För:* Enskild databas.
    * *Emot:* Relationell data som inloggning/användare och guider passar sämre i dokumentform och skapar onödigt migreringsarbete.
 3. **Hybridmodell (MongoDB för turer/loggar, PostgreSQL för resten) – Vald Lösning:**
-   * *För:* Optimerar prestanda där behovet är som störst (eliminerar N+1) samtidigt som relationell data stannar i rätt databastyp.
+   * *För:* Optimerar prestanda där behovet är som störst (inbäddade mätpunkter för `Tour.logs`) samtidigt som relationell data stannar i rätt databastyp.
    * *Emot:* Kräver drift och hantering av två databaser.
 
 ### Slutsats
 
 Vi valde att gå vidare med hybridmodellen. Trots att lösningen medför högre arkitektonisk komplexitet och kräver mer underhåll av två separata databaser, väger fördelarna tyngre än nackdelarna. 
 
-Lösningen eliminerar vårt prestandaproblem (N+1-frågor) och ger en datamodell som passar inbäddad tur- och kartdata naturligt. Utöver de tekniska vinsterna ger detta stor pedagogisk nytta för vår läroprocess kring *polyglot persistence* (att använda flera databasteknologier i samma system) — ett mönster som återspeglar hur större företag bygger moderna och skalbara applikationer i industrin.
+DataLoader löser N+1 för de batchade relationerna i GraphQL. Hybridmodellen ger en datamodell som passar inbäddad tur- och kartdata naturligt. Utöver de tekniska vinsterna ger detta stor pedagogisk nytta för vår läroprocess kring *polyglot persistence* (att använda flera databasteknologier i samma system) — ett mönster som återspeglar hur större företag bygger moderna och skalbara applikationer i industrin.
 
 ## Konsekvenser
 
@@ -124,6 +133,10 @@ Lösningen eliminerar vårt prestandaproblem (N+1-frågor) och ger en datamodell
 - **CI/CD Pipeline:** En MongoDB-tjänst läggs till i GitHub Actions workflow så att integrationstester körs automatiskt mot en ren Mongo-instans.
 - **Molndrift (M6):** MongoDB Atlas eller en hanterad MongoDB-container konfigureras i molnmiljön via MONGO_URL.
 - **Datakonsistens:** `user_id` och `guide_id` i MongoDB pekar på ID:n i PostgreSQL. Referensintegritet valideras på applikationsnivå i API-skiktet.
+
+## Vad som hade fått oss att byta 
+- Om 100 % av turerna har lika antal punkter i MongoDB och PostgreSQL under fem på varandra följande migreringskörningar, flyttar vi turbasdata och REST-rutten till MongoDB.
+- Om 95:e percentilen för `GET /api/tours` överstiger 500 ms vid 200 turer under en stabil 10-minutersmätning, omprövar vi den nuvarande PostgreSQL-modellen.
 
 ## Signaturer / Godkännande
 

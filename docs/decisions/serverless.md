@@ -2,6 +2,7 @@
 
 **Datum:** 2026-11-10
 **Beslut:** Vi flyttade bildbearbetningen (resize till fyra storlekar och signatur) från API:et till en Azure Function (`process-image`) i Flex Consumption. Funktionen skapas med `skapa-funktion.sh` (Azure CLI och Core Tools) och uppdateras via CI.
+**Ändrat/ersatt beslut:** Bildbearbetning flyttades från API:ets huvudtråd till Azure Function. Skälet är att skydda API:et vid last, trots något större nätverkslatens och den dokumenterade kallstarten.
 
 ## Bakgrund
 I detta moment löser vi Skuld 8: bilduppladdningen skalade om bilder i request-tråden – "timeouts vid last". Vi ska undersöka vad `POST /api/photos` gjorde före M7 (`resize`, fyra storlekar, signatur), och varför det drabbade alla andra anrop och inte bara uppladdningen.
@@ -96,6 +97,12 @@ Bildarbetet påverkas inte av kallstarten (80 mot 81 ms). Kallstarten kostade un
 - Gratiskvoten är 250 000 exekveringar och 100 000 GB-s per månad. Med ett antaget instansminne på 2 GB och cirka 80 ms per uppladdning blir förbrukningen ungefär 0,16 GB-s per uppladdning. Exekveringskvoten (250 000 uppladdningar per månad) tar då slut före GB-s-kvoten. Faktisk fakturerad tid kan vara längre än `processingMs`, så detta är en grov uppskattning.
 - En always-ready-instans med 2 GB betalas för 2 GB × 2 592 000 s ≈ 5,2 miljoner GB-s per 30-dagarsmånad i baslinjeavgift. Vi hittade inget tydligt pris för Sweden Central (Microsofts prissida visade inga siffror). Sekundärkällor anger ca 0,000004 USD per GB-s, vilket ger 5,2 miljoner × 0,000004 ≈ 21 USD per månad, eller ca 0,03 USD per timme, som en grov uppskattning. Körtid och körningar debiteras utöver detta.
 - Reservation: om Azure debiterar minst 1 s per körning (källorna är oeniga, Microsoft anger 100 ms) blir förbrukningen ca 2 GB-s per uppladdning. Då tar GB-s-kvoten slut vid ca 50 000 uppladdningar per månad i stället för 250 000.
+
+
+## Vad som hade fått oss att byta
+
+- Om p95 för 10 samtidiga uppladdningar överstiger 2 sekunder i tre av fem körningar eller om health p95 överstiger 500 ms under samma last, omprövar vi Azure Functions och jämför always-ready, warm-hållning och kö.
+- Om fler än 1 av 20 uppladdningar lämnar en sparad databasrad utan att funktionen svarar eller om bilden inte kan bearbetas på ett spårbart sätt,flyttar vi radskapande och bilduppladdning till ett transaktionellt eller köbaserat flöde.
 
 ## Var koden bor och vad som låser
 
