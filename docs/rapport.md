@@ -1,80 +1,65 @@
-# Utpost: rapport
+# Utpost – slutrapport
 
-Teamrepo: [DevVuers](https://github.com/Thebeatkicks/DevVuers) · Skriven mot taggen `M12` (avstämning återstår) · I teamet: Sheyma, Yasmin, Ella och Henrik
-
-> **Arbetsutkast 2026-12-11.** Underlaget är `main` vid `6920342`; M12 finns ännu inte. Stäm av fakta mot M12, fyll i alla **[FYLL I]** och ta bort denna ruta före inlämning. Var och en skriver sin egen kommentar i del 6. Kontrollera att slutversionen ryms på högst fyra utskrivna sidor.
+**DevVuers** · Sheyma, Yasmin, Ella och Henrik · [Teamrepo](https://github.com/Thebeatkicks/DevVuers) · [Underlag för M12](https://github.com/Thebeatkicks/DevVuers/tree/304f8d2)
 
 ## 1 Utpost före och efter
 
-Numreringen nedan följer de tolv skuldposterna i [inventeringen vid M0](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md). Dagens [debt.md](debt.md) har kortats till åtta poster och numrerats om; några beskrivningar är ännu inte uppdaterade efter rättningarna. Status nedan bygger på koden i utkastets underlag.
+Av de [tolv skulder vi ärvde vid M0](https://github.com/Thebeatkicks/DevVuers/blob/M0/docs/debt.md) är **åtta betalda och fyra delvis betalda**. [Skuldinventeringen](debt.md) visar hur vi verifierade varje ändring och vad som återstår.
 
-| # | Skulden vi ärvde | Status (betald, delvis, kvar) | Var det syns (fil eller PR) |
+| M0 | Ursprunglig skuld | Status | Resultat och belägg |
 |---|---|---|---|
-| 1 | Lösenord lagrades i klartext | Betald: saltad scrypt-hashning | [password.js](../api/src/lib/password.js) |
-| 2 | Registrering saknades i UI | Betald: registreringsvy och flöde | [RegisterView.vue](../client/src/views/RegisterView.vue) |
-| 3 | Favicon saknades | Betald | [favicon.ico](../client/public/favicon.ico) |
-| 4 | Deployment-instruktioner saknades | Betald | [pipeline.md](pipeline.md) |
-| 5 | README angav fel startkommando | Betald | [README: lokal utveckling](../README.md#lokal-utveckling) |
-| 6 | Sökparametrar byggdes manuellt | Betald i nya guidevyn: filtrering sker lokalt | [GuidesView.vue](../client/src/views/GuidesView.vue) |
-| 7 | Databasuppgifter låg direkt i Compose | Delvis: miljökonfiguration finns, men lokala databasvärden är fortfarande hårdkodade | [compose.yaml](../compose.yaml) |
-| 8 | Turlistans datahämtning hade avvikande React-struktur | Betald genom byte till Vue och urql | [ToursView.vue](../client/src/views/ToursView.vue) |
-| 9 | Token sparades i localStorage | Betald: token finns i minnet; omladdning loggar ut | [token.ts](../client/src/lib/token.ts) |
-| 10 | JWT-hemligheten var hårdkodad | Betald: miljövariabel och dokumenterad rotation | [README: hemligheter](../README.md#konfiguration-och-hemligheter-m6) |
-| 11 | Oanvänd PrimaryButton i gamla klienten | Betald: gamla React-klienten borttagen | [PR #96](https://github.com/Thebeatkicks/DevVuers/pull/96) |
-| 12 | Inkonsekventa knappmönster | Delvis: BaseButton finns, även separata knappar | [BaseButton.vue](../client/src/components/BaseButton.vue) |
+| 1 | Lösenord i klartext | Betald | [Saltad hashning med scrypt](../api/src/lib/password.js) |
+| 2 | Ingen registrering i gränssnittet | Delvis | [Registrering](../client/src/views/RegisterView.vue) fungerar på `/register`, men länken från inloggningen saknas. |
+| 3 | Favicon saknades | Delvis | [Klienten](../client/index.html) har kvar mallens ikon. |
+| 4 | Instruktioner för driftsättning saknades | Betald | [Driftsättning i Azure](../README.md#i-molnet-m6) |
+| 5 | Fel startkommando | Betald | [README](../README.md#kommandon) beskriver hur vi startar lokalt. |
+| 6 | Manuellt byggda sökparametrar | Betald | [Guidesidan](../client/src/views/GuidesView.vue) filtrerar lokalt. |
+| 7 | Databasuppgifter i Compose | Delvis | Lokala databasvärden finns kvar i [Compose](../compose.yaml). |
+| 8 | Avvikande useEffect i turlistan | Betald | [Vue-vyn](../client/src/views/ToursView.vue) använder en typad GraphQL-fråga. |
+| 9 | Token i localStorage | Betald | [Klienten](../client/src/lib/token.ts) sparar token enbart i minnet. Se KI-05 i del 4. |
+| 10 | Hårdkodad JWT-hemlighet | Betald | [API:et](../api/src/config.js) kräver JWT_SECRET från miljön. |
+| 11 | Oanvänd PrimaryButton | Betald | Vi tog bort den med [React-klienten](https://github.com/Thebeatkicks/DevVuers/pull/96). |
+| 12 | Olika knappmönster | Delvis | [Inloggningen](../client/src/views/LoginView.vue) använder fortfarande en vanlig knapp i stället för BaseButton. |
 
-Den senare tillagda N+1-skulden (nuvarande post 8 i debt.md) är **delvis betald**: GraphQL batchar via [DataLoader](../api/src/graphql/loaders.js), men [REST-listan](../api/src/routes/tours.js) gör fortfarande frågor per tur. README redovisar 139 → 4 databasfrågor för den uppmätta GraphQL-frågan med 50 turer.
-
-**[FYLL I – teamet]** Bekräfta status mot M12 och stäm av skillnaderna mot skuldinventeringen.
+En senare skuld, S1, gäller extra databasfrågor per tur. För 50 turer minskade [DataLoader](../README.md#dataloader) antalet frågor från 139 till 4 i GraphQL. [REST-listan](../api/src/routes/tours.js) gör fortfarande separata frågor per tur.
 
 ## 2 Arkitekturen i dag
 
-[Systemets struktur i README](../README.md#struktur). **[FYLL I – teamet]** Lägg in eller länka arkitekturskissen från README vid M12; någon skiss finns ännu inte i utkastets underlag.
-
-Klienten är en Vue 3-SPA med Vue Router för navigering, Pinia för inloggat tillstånd och urql för GraphQL-frågor. Webbläsarens anrop går via nginx i containerdriften eller Vites proxy lokalt till Express-API:ets REST-rutter och GraphQL Yoga. GraphQL-resolvrarna använder loaders per anrop för att batcha relaterad data och undvika N+1-frågor. Postgres lagrar användare, guider, foton och turinformation, medan GraphQL läser migrerade mätpunkter från MongoDB; REST använder fortfarande Postgres för turloggar. Redaktionell brödtext och notiser hämtas från Contentful via API:ets CMS-modul, och bildbearbetningen anropas via Azure Functions. GitHub Actions kör kvalitet, integrationstester, säkerhetsskanning, prestandabudget och bygg samt bygger containerbilder; separat AI-granskning ger rådgivande kommentarer. Efter push till main publiceras bilder och deployjobben uppdaterar Azure, där stagingjobbet verifierar health-SHA och gör ett GraphQL-smoketest; konfigurationen finns i [ci.yml](../.github/workflows/ci.yml).
+[Arkitekturskissen i README](../README.md#arkitektur) visar anropen från webbläsaren till datalagren och hur GitHub Actions driftsätter systemet. I Azure Container Apps kör vi nginx, Express-API:et, Postgres och MongoDB tillsammans. Nginx levererar Vue-klienten och skickar REST- och GraphQL-anrop vidare till API:et, som hämtar redaktionellt innehåll från Contentful och anropar en separat Azure Function för bildbearbetning. Lokalt behåller Docker Compose data i volymer, medan staging fyller tomma databaser med testdata efter en kallstart. Vi beskriver driftvalen i [hosting](decisions/hosting.md) och [serverless](decisions/serverless.md).
 
 ## 3 Tre beslut vi står för
 
-### Vue-SPA med klientrendering
+### Vue med klientrendering
 
-Vi behåller CSR med Vue och route-baserad koddelning, eftersom klienten kan byggas som statiska filer och våra uppmätta sidor klarar nuvarande prestandakrav. Alternativet SSR hade kunnat leverera innehåll redan i HTML-svaret men krävt serverrendering och hydrering. Priset för CSR är att innehållet väntar på JavaScript och att indexering kan kräva en annan lösning framöver. Se [renderingsbeslutet](decisions/rendering.md).
+[Klientrendering](decisions/rendering.md) låter oss servera statiska filer via nginx. Besökaren får vänta på JavaScript, men i vår Lighthouse-körning visades startsidans största innehållselement efter 1,7 sekunder. Om guiderna behöver vara läsbara redan i det första HTML-svaret skulle vi pröva serverrendering för just de sidorna och mäta igen.
 
-### MongoDB för inbäddade mätpunkter, Postgres för relationer
+### MongoDB för mätpunkter och Postgres för relationer
 
-Vi valde en hybridmodell där turens mätpunkter kan läsas som ett dokument, medan relationell data stannar i Postgres. Alternativet var att behålla allt i Postgres med exempelvis JSONB och omskrivna frågor. Priset är två databaser, migrering och ansvar för konsistens mellan systemen. Beslutets målbild är bredare än dagens implementation: turinformationen och REST-loggarna finns fortfarande i Postgres. Se [databasbeslutet](decisions/databas.md) och [README:s aktuella datamodell](../README.md#datamodell-och-graphql).
+När vi visar en höjdprofil behöver vi turens mätpunkter tillsammans. Därför läser GraphQL dem som ett dokument i [MongoDB](decisions/databas.md). Postgres behåller relationerna mellan användare, turer och guider. Vi hade kunnat samla punkterna i ett JSONB-fält i Postgres och sluppit drifta två databaser. I dag läser REST fortfarande loggar från Postgres, så vi behöver kontrollera att båda läsvägarna ger samma mätpunkter.
 
 ### Contentful för redaktionellt innehåll
 
-Vi valde Contentful för brödtext och notiser så att redaktörer kan publicera utan kodändring och deploy. Alternativet Markdown i repot hade krävt att redaktörerna arbetar med Git och pull requests. Priset är ett externt tjänsteberoende, cachehantering och dubbla publiceringstillstånd: en guide kan fortfarande listas från Postgres när dess text avpublicerats i CMS:et. Se [CMS-beslutet](decisions/cms.md).
-
-**[FYLL I – teamet]** Läs igenom och justera motiveringarna så att alla kan förklara och försvara valen muntligt.
+Med [Contentful](decisions/cms.md) kan en redaktör publicera en varning om en avstängd bro utan att göra en pull request och vänta på driftsättning. Med Markdown i repot hade vi sluppit ett externt beroende. Nu behöver vi hantera cache och risken att en guide finns kvar i Postgres när redaktionen avpublicerar texten. Vi skulle ompröva valet om vi överskrider anropstaket trots cachen och nästa prisnivå blir för dyr.
 
 ## 4 Kända brister och vad vi hade gjort annorlunda
 
-**[FYLL I – teamet]** `docs/known-issues.md` saknas i underlaget. När M12-dokumentet finns, länka det här och stäm av följande brister mot det:
+I [granskningen av kända brister](known-issues.md) dokumenterade vi bland annat att användaren behöver känna till registreringsadressen (KI-03), att bilduppladdningen bara sparar metadata (KI-08) och att testdata kan försvinna vid kallstart i staging (KI-09). Det sista accepterar vi för demonstrationsmiljön. För användardata i produktion behöver vi beständig lagring.
 
-- Stagingdatabaserna saknar beständig volym och tomma databaser seedas vid start; se [README: i molnet](../README.md#i-molnet-m6).
-- REST-listan har kvar N+1-frågor, och två datalager används parallellt för turer/loggar; se [tours.js](../api/src/routes/tours.js).
-- Publicering i Contentful och Postgres synkas inte automatiskt, och notisers slugkoppling kan brytas; se [CMS-beslutet](decisions/cms.md).
-- Omladdning loggar ut eftersom token bara ligger i minnet; se [token.ts](../client/src/lib/token.ts).
-
-**[FYLL I – teamets reflektion, 3–5 meningar]** Vad vet ni nu som ni inte visste när ni valde? Vilket konkret val hade ni gjort annorlunda, och varför? Utgå gärna från en av bristerna ovan och beskriv vad alternativet hade kostat.
+**Vår reflektion om KI-05.** I M8 valde vi att bara hålla åtkomsttoken i minnet för att undvika att den ligger kvar i webbläsarens localStorage. När vi testade i staging kunde vi navigera till Guider som inloggade, men efter F5 behövde vi logga in igen för att öppna Min sida. Vi accepterar det i den här versionen eftersom vanlig navigering och ny inloggning fungerar. Med dagens erfarenhet hade vi redan i M8 planerat för att återställa sessionen efter omladdning med en refresh-token i en HttpOnly-cookie. Det hade krävt att API:et kunde förnya och återkalla sessioner och att vi testade utloggning och skydd mot CSRF.
 
 ## 5 Kursmålen i repot
 
-En fil eller en PR per rad.
-
 | Kursmål | Var det syns |
 |---|---|
-| Fullstack 10 · Planera och implementera datalagring med SQL och/eller NoSQL | [migrate-logs.js](../api/src/db/migrate-logs.js): migrering och verifiering av turdokument |
-| Fullstack 11 · Planera och implementera ett GraphQL-API | [schema.js](../api/src/graphql/schema.js): typer, queries och mutationer |
-| Fullstack 12 · Genomföra utveckling i TypeScript inom fullstackutveckling | [types.ts](../shared/src/types.ts): gemensamma API-kontrakt |
-| Fullstack 13 · Identifiera och tillämpa AI-verktyg säkert, etiskt och hållbart | [ai-in-pipeline.md](ai-in-pipeline.md): datadelning och utvärdering; teamets regler återstår |
-| Fullstack 14 · Analysera och förebygga OWASP-sårbarheter genom säkra kodmönster | [security.md](security.md): fynd, åtgärder och verifieringsbevis |
-| Fullstack 15 · Tolka och anpassa AI-genererad kod i valt ramverk | [PR #151](https://github.com/Thebeatkicks/DevVuers/pull/151): anpassad höjdprofil med tester och temafärger |
-| Fullstack 16 · Genomföra routing och state management i valt ramverk | [PR #121](https://github.com/Thebeatkicks/DevVuers/pull/121): session-store och skyddade rutter |
-| Fullstack 17 · Genomföra utveckling av en webbtjänst i valt ramverk | [app.js](../api/src/app.js): Express-app med REST och GraphQL |
-| Fullstack 18 · Integrera och arbeta med headless CMS i fullstackprojekt | [contentful.js](../api/src/cms/contentful.js): innehållshämtning och cache |
+| Fullstack 10 · Planera och implementera datalagring med SQL och/eller NoSQL | [migrate-logs.js](../api/src/db/migrate-logs.js) – migrering och verifiering av turdokument |
+| Fullstack 11 · Planera och implementera ett GraphQL-API | [schema.js](../api/src/graphql/schema.js) – typer, queries och mutationer |
+| Fullstack 12 · Genomföra utveckling i TypeScript inom fullstackutveckling | [types.ts](../shared/src/types.ts) – gemensamma API-kontrakt |
+| Fullstack 13 · Identifiera och tillämpa AI-verktyg säkert, etiskt och hållbart | [AI-granskning](ai-in-pipeline.md#våra-regler) med regler för datadelning, kontroll av fynd och oberoende mänsklig granskning |
+| Fullstack 14 · Analysera och förebygga OWASP-sårbarheter genom säkra kodmönster | [security.md](security.md) – fynd, åtgärder och verifieringsbevis |
+| Fullstack 15 · Tolka och anpassa AI-genererad kod i valt ramverk | [PR #151](https://github.com/Thebeatkicks/DevVuers/pull/151) – anpassad höjdprofil med tester och temafärger |
+| Fullstack 16 · Genomföra routing och state management i valt ramverk | [PR #121](https://github.com/Thebeatkicks/DevVuers/pull/121) – session-store och skyddade rutter |
+| Fullstack 17 · Genomföra utveckling av en webbtjänst i valt ramverk | [app.js](../api/src/app.js) – Express-app med REST och GraphQL |
+| Fullstack 18 · Integrera och arbeta med headless CMS i fullstackprojekt | [contentful.js](../api/src/cms/contentful.js) – innehållshämtning och cache |
 
 ## 6 Bidrag per person
 
