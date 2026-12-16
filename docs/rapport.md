@@ -63,8 +63,6 @@ I [granskningen av kända brister](known-issues.md) dokumenterade vi bland annat
 
 ## 6 Bidrag per person
 
-PR-urvalet nedan bygger på PR-författare i GitHub och är ett förslag. Var och en bekräftar eller byter urvalet (tre till fem PR:ar) och skriver sitt eget stycke om sitt faktiska bidrag, inklusive eventuellt pararbete.
-
 ### Sheyma
 
 - [PR #42](https://github.com/Thebeatkicks/DevVuers/pull/42): införde Pinia-stores, delade TypeScript-typer och grundvyer i klienten.
@@ -75,7 +73,7 @@ Jag bidrog med att införa Pinia-stores, delade TypeScript-typer och grundvyer i
 
 Ett tidigt val jag gjorde i PR [#42](https://github.com/Thebeatkicks/DevVuers/pull/42) var att redan där lägga grunden för inloggning (LoginView, api/auth.ts och session.ts) med tanken att kunna testa Pinia-storen vidare. Jag hann dock aldrig testa flödet fullt ut då, men strukturen blev en grund som vi kunde bygga vidare på när autentiseringen väl kopplades ihop i M8.
 
-Det jag tar med mig från projektet är vikten av att mäta och räkna på kostnader inom både molntjänster och prestanda. Mycket av arbetet handlar om att se vad som faktiskt kostar mest, oavsett om det gäller drift i molnet eller JavaScript-vikt och laddtider i klienten, för att veta vad som verkligen behöver ändras. Ett tydligt exempel var när vi i valde att köra vår Azure Function på Flex Consumption utan en *always-ready*-instans där vi accepterade cirka 0,7 sekunder kallstart vid bilduppladdning. Det räckte för vår belastning, skyddade API:ets tråd och höll oss inom gratiskvoten. Det finns många olika typer av molntjänster och lösningar, så man måste välja genomtänkt utifrån projektets faktiska behov.
+Det jag tar med mig från projektet är vikten av att mäta och räkna på kostnader inom både molntjänster och prestanda. Mycket av arbetet handlar om att se vad som faktiskt kostar mest, oavsett om det gäller drift i molnet eller JavaScript-vikt och laddtider i klienten, för att veta vad som verkligen behöver ändras. Ett tydligt exempel var när vi valde att köra vår Azure Function på Flex Consumption utan en *always-ready*-instans. Vi accepterade en kallstart på cirka 0,7 sekunder vid bilduppladdning. Det räckte för vår belastning, skyddade API:ets tråd och höll oss inom gratiskvoten. Det finns många olika typer av molntjänster och lösningar, så man måste välja genomtänkt utifrån projektets faktiska behov.
 
 ### Yasmin
 
@@ -83,11 +81,11 @@ Det jag tar med mig från projektet är vikten av att mäta och räkna på kostn
 - [PR #130](https://github.com/Thebeatkicks/DevVuers/pull/130): dokumenterade CMS-beslutet.
 - [PR #151](https://github.com/Thebeatkicks/DevVuers/pull/151): anpassade den AI-genererade höjdprofilen.
 
-Jag införde urql och GraphQL Code Generator i repot för startsidan och turlistan, dokumenterade CMS-beslutet och skapade med hjälp av Claude en AI genererad komponent som visar höjdprofil för varje tur. 
+Jag införde urql och GraphQL Code Generator i repot för startsidan och turlistan, dokumenterade CMS-beslutet och skapade med hjälp av Claude en AI-genererad komponent som visar höjdprofil för varje tur.
 
-Ett val jag vill lyfta är att använda Contentful för guidernas brödtext och notiserna, i stället för Markdown-filer i repot. Med Contentful kan redaktörerna själva ändra och publicera utan att kunna Git eller vänta på en deploy. 
+Ett val jag vill lyfta är att använda Contentful för guidernas brödtext och notiserna, i stället för Markdown-filer i repot. Med Contentful kan redaktörerna själva ändra och publicera utan att kunna Git eller vänta på en deploy.
 
-Jag har lärt mig att AI-genererad kod kan se färdig ut utan att passa in i projektet. Speciellt när det gäller formatering. Var tvungen att se till att jag kör . Jag lärde mig också att en innehållsmodell måste stämmas av mot koden, annars kan en redaktör ändra något utan att det syns på sajten.
+Jag har lärt mig att AI-genererad kod kan se färdig ut utan att passa in i projektet, särskilt när det gäller formatering. Jag lärde mig också att en innehållsmodell måste stämmas av mot koden, annars kan en redaktör ändra något utan att det syns på sajten.
 
 ### Ella
 
@@ -95,11 +93,11 @@ Jag har lärt mig att AI-genererad kod kan se färdig ut utan att passa in i pro
 - [PR #120](https://github.com/Thebeatkicks/DevVuers/pull/120): genomförde säkerhetsåtgärder i API:et, bland annat lösenordshashning och åtkomstkontroll.
 - [PR #136](https://github.com/Thebeatkicks/DevVuers/pull/136): kompletterade prestandadokumentation och renderingsbeslut.
 
-Jag införde Dataloader för N+1 problemet i GraphQL, stärkte säkerheten i API:et med lösenordshashning och åtkomstkontroll och dokumentarde prestanda och renderingsbeslut. 
+Jag införde DataLoader för att lösa N+1-problemet i GraphQL, stärkte säkerheten i API:et med lösenordshashning och åtkomstkontroll och dokumenterade besluten om prestanda och rendering.
 
-Ett val jag vill lyfta är att skapa nya DataLoaders för varje anrop i context. Alternativet hade varit en gemensam uppsättning för hela servern, men då kunde gammal data ligga kvar i cachen och delas mellan användare. 
+Ett val jag vill lyfta är att skapa nya DataLoader-instanser i varje GraphQL-anrops kontext. Alternativet hade varit en gemensam uppsättning för hela servern, men då kunde gammal data ligga kvar i cachen och delas mellan användare.
 
-Jag lärde mig att N+1-problem är lätta att missa, eftersom allt kan verka fungera även när API:et ställer onödigt många frågor. Att räkna databasfrågorna visade vad DataLoader hade för påverkan. Utan dataloaders hade antalet fortsatt att växa mer fler turer. 
+Jag lärde mig att N+1-problem är lätta att missa, eftersom allt kan verka fungera även när API:et ställer onödigt många frågor. Genom att räkna databasfrågorna såg jag vilken skillnad DataLoader gjorde. Utan DataLoader hade antalet frågor fortsatt att öka med antalet turer.
 
 ### Henrik
 
@@ -107,8 +105,8 @@ Jag lärde mig att N+1-problem är lätta att missa, eftersom allt kan verka fun
 - [PR #97](https://github.com/Thebeatkicks/DevVuers/pull/97): satte upp Azure-staging.
 - [PR #123](https://github.com/Thebeatkicks/DevVuers/pull/123): införde säkerhetsskanning i pipelinen.
 
-Jag har här bidragit med att hosta hela projektet i Azure. Jag har gjort alla kopplingar och sett till att det funkar live.
+Jag satte upp vår stagingmiljö i Azure, kopplade ihop tjänsterna och kontrollerade att appen fungerade i molnet.
 
-Ett konkret val jag gjorde var att besluta vad AI får och inte får göra. Jag känner stor respekt för AI:s styrkor och potentiella hot. Jag har arbetat för att ha en balanserad användning av AI i projektet. 
+Jag valde att låta AI ge råd i kodgranskningen utan att kunna stoppa en merge. Jag känner stor respekt för AI:s styrkor och potentiella hot. Jag har arbetat för att ha en balanserad användning av AI i projektet.
 
-Jag har fått bättre koll på skillnaden mellan att hyra en server, använda en färdig plattform och använda en färdig tjänst. I Azure Container Apps sköter leverantören mycket av miljön, medan vi ansvarar för appen och dess konfiguration. Det har varit väldigt spännande att få insikt i hur stort Azure Container Apps är och hur mycket funktioner som finns där. Man får ny respekt för devOpsare
+Jag har fått bättre koll på skillnaden mellan att hyra en server, använda en färdig plattform och använda en färdig tjänst. I Azure Container Apps sköter leverantören mycket av miljön, medan vi ansvarar för appen och dess konfiguration. Det har varit väldigt spännande att få insikt i hur stort Azure Container Apps är och hur många funktioner som finns där. Jag har fått större respekt för arbetet med DevOps.
